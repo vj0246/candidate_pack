@@ -10,7 +10,11 @@ H TO H Partners LLP quant research intern take-home. Task 1: Nifty 50 futures st
 ```
 python harness_public.py task1 task1.py
 python harness_public.py task2 task2.py
+python -m research.final_eval          # HOLDOUT_UNLOCK inside; writes research/out/final_metrics.json
+python -m research.make_report --name "<name>"   # report.pdf (3 pages) from final_metrics.json
+python research/make_zip.py "<name>"   # <name>.zip: task1.py task2.py report.pdf failed_ideas.md requirements.txt
 ```
+Status (2026-10-28): both strategies frozen. Holdout already unlocked; Task 2 had one disclosed fix (DECISIONS.md D-010).
 
 ## Directory map
 - `harness_public.py`: backtest accounting for both tasks. DO NOT MODIFY.

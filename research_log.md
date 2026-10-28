@@ -80,3 +80,19 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
 - Top-10 trades = 83% (A) / 97% (B) of summed trade P&L. Best year (2023) removed: 0.78 / 1.25.
 - Regime flips: 7 in 19 months (one wasted 1-day flip in Dec 2022). Risk-on 68% of days.
 - Survivorship probe: liquid-at-start universe only gives 1.66 / 1.43 (CAGR 25.8% / 21.7%).
+
+## 2026-10-28: HOLDOUT UNLOCKED (user approved; `research/final_eval.py`, metrics in `research/out/`)
+- Official harness, Task 1 (2017-04 to 2022-01): Sharpe 1.733, CAGR 16.90%, DD -7.35%, 608 trades, look-ahead OK.
+  Holdout only (2021-01 to 2022-01): Sharpe 0.94, CAGR 13.2%, DD -7.35% (dev was 2.08: the edge roughly halved).
+  1-bar delay 1.64, 2-bar delay 1.22, 2x cost 0.59, zero cost 2.85. Best year (2020) removed 0.88. Full-window
+  3x3 grid 1.58 to 2.00. Carry drag 2.35%/yr; cost drag about 7.9%/yr CAGR.
+- Official harness, Task 2 (2022-03 to 2024-06, all names): Sharpe 1.644, CAGR 36.95%, DD -24.10%, 248 trades.
+  FAILS the Sharpe > 1.9 bar; DD passes narrowly. Dev window with all names 2.13 / DD -16.3%; holdout only 1.02 /
+  DD -24.1%. 2x cost 1.50. Full-window grids 1.26 to 1.90; the dev-chosen config sits near the bottom.
+- Task 2 drawdown diagnosis: 2024-02-07 to 2024-03-20, -24.1%, while the equal-weight universe fell 7.0% and Nifty
+  0.4%. A crash inside the momentum cluster (PSU, rail, power, small caps). The regime never turned off. Mechanism:
+  trailing stops fire, the next weekly rebalance re-buys the same or similar still-top-ranked names (invested
+  exposure jumps from 24-55% back to 100%), and they stop out again. WEBELSOLAR stopped out 3 times; INOXWIND, IFCI,
+  SJVN, MRPL, MANINDS, TFCILTD, TATAINVEST twice each.
+- The design inconsistency ("buys what the stop would sell") was knowable before the holdout, but it was found by
+  looking at the holdout. Any fix from here is holdout-informed and must be reported as such.

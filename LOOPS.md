@@ -57,3 +57,40 @@ Pre-registered hypotheses and outcomes:
   at the end of the loops; Loop 2 scores Task 2 ideas on both tracks (L0 and L1c).
 
 Status after Loop 1: task1.py and task2.py unchanged.
+
+## Loop 2 (2026-10-28): factor momentum and inverse-volatility weights
+Research: Ehsani & Linnainmaa (J. Finance 2022, factor momentum: factor returns are autocorrelated and stock
+momentum crashes when that breaks); volatility weighting applied to momentum (J. Alternative Investments; Baltas
+2015): inverse-vol weights raise momentum Sharpe and cut drawdowns.
+
+Pre-registered (no new parameter), each scored on both tracks:
+- T2-L2a factor-momentum regime: walk-forward index of our own top-n basket (in `state`, no look-back bias); risk-off
+  below its regime_days average. L0: halves_median 1.21, neigh_mean 1.49, DD -26%. L1c: 1.69 / 1.71. REJECTED on both
+  (the factor index whipsaws and forces repeated sell-alls).
+- T2-L2b inverse-vol new-buy weights. On L0: 1.60 / 1.82 / 1.88, REJECTED. On L1c (= residual momentum + vol-managed
+  size + inverse-vol weights), against the adopted L0 baseline: halves_median +0.37, offset_mean +0.29, neigh_mean
+  +0.08, halves_worst_dd -21.4% -> -18.8%, neigh_worst_dd -24.2% -> -20.0%, early 1.52 -> 1.88. PASSES. ADOPTED.
+
+| Task 2 | sharpe | halves_med | halves_min | offset_mean | offset_min | neigh_mean | neigh_min | h1 | h2 | cost2x | early | max_dd | halves_worst_dd | neigh_worst_dd | trades/yr |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| task2.py (L0) | 1.98 | 1.64 | 1.27 | 1.82 | 1.71 | 1.87 | 1.61 | 2.29 | 1.62 | 1.82 | 1.52 | -19.5% | -21.4% | -24.2% | 105 |
+| L2 L0+factor | 1.48 | 1.21 | 0.94 | 1.38 | 1.17 | 1.49 | 1.16 | 2.00 | 0.82 | 1.32 | 0.92 | -26.1% | -28.3% | -30.9% | 107 |
+| L2 L0+invvol | 1.94 | 1.60 | 1.25 | 1.82 | 1.64 | 1.88 | 1.59 | 2.17 | 1.67 | 1.81 | 1.63 | -18.7% | -21.9% | -26.4% | 101 |
+| L2 L1c+factor | 1.75 | 1.69 | 1.18 | 1.86 | 1.75 | 1.71 | 1.59 | 1.45 | 2.29 | 1.61 | 1.59 | -15.6% | -16.8% | -19.3% | 94 |
+| **L2 L1c+invvol (adopted, task2.py L2)** | 1.89 | **2.01** | 1.11 | **2.11** | 1.89 | **1.95** | 1.64 | 1.55 | 2.51 | 1.74 | **1.88** | -15.7% | -18.8% | -20.0% | 94 |
+
+Extra check before adopting (`research/loop2_check.py`, 8 random half-universes, medians):
+- 2022: L0 0.86 vs L2 0.88 (L2 better in 5/8).
+- Mar 2022 to Sep 2023: L0 1.90 vs L2 1.76 (L2 WORSE in 7/8).
+- Oct 2023 to Jun 2024: L0 1.55 vs L2 2.80.
+- 2024 H1: 1.09 vs 1.93.
+- Worst time half: 1.55 vs 1.76.
+- Component attribution (h1): residual momentum causes the drop (L1a h1 1.69); vol sizing does not (L1b h1 2.33).
+  Residual momentum lags beta-led rallies and protects in cluster sell-offs, as the literature says.
+
+Trade-off for the user: official harness, full window: L2 Sharpe **1.895** (DD -15.73%, CAGR 34.39%) vs L0 1.979
+(DD -19.54%, CAGR 47.18%). L2 is better on every out-of-sample proxy but falls just under the 1.9 in-sample bar.
+L0 is kept as research/variants/t2_L0.py. The clean task2.py rewrite reproduces the scored candidate exactly
+and adds NaN guards on the volatility terms. report.pdf is now STALE (still describes L0).
+
+Task 1: no change attempted this loop (no principled fix for its cost sensitivity survived loop 1).

@@ -30,6 +30,10 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
    out-of-sample Sharpe fell from 1.82 to 1.57 and the neighbourhood mean from 1.68 to 1.59 (2x-cost Sharpe rose
    from 0.59 to 0.72). Calm nights still earn +6.6 bp net (t 2.4); the premium scales with risk, but a +1/0
    position cannot scale, and gating throws profitable nights away.
+8. **Hold through the day when the trend is still up at 09:15** (loop 3, to save the 5 bp round trip). A first
+   check looked favourable, but it secretly conditioned on the 14:30 re-entry, which depends on the very afternoon
+   being measured. Decided causally at 09:15, the stretch we would hold averaged -8.6 bp (t -3.7): holding through
+   costs 3.9 bp a day net of the saved cost. The intraday drag in uptrends is real.
 
 ## Task 2
 
@@ -58,3 +62,11 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
    back at the next weekly rebalance, and stopped out again (WEBELSOLAR three times). Fixed by refusing to buy a
    name already more than `trail_stop` below its 63-day high. This fix was found by looking at the holdout, and is
    disclosed as such.
+10. **Factor-momentum regime** (loop 2: risk-off when a walk-forward index of our own top-15 basket is below its
+    100-day average, after Ehsani and Linnainmaa 2022). Random half-universe median Sharpe fell from 1.64 to 1.21
+    and drawdown deepened to -26.1%. The basket index is too noisy at a daily frequency; it forces repeated
+    sell-everything exits.
+11. **Raw + residual momentum blend** (loop 3). Median half-universe Sharpe 1.80 vs 2.01 for residual momentum alone,
+    although its worst half-universe was better (1.50 vs 1.11). Averaging the two signals dilutes residual
+    momentum's protection in cluster sell-offs.
+

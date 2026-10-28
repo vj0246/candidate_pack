@@ -94,3 +94,21 @@ L0 is kept as research/variants/t2_L0.py. The clean task2.py rewrite reproduces 
 and adds NaN guards on the volatility terms. report.pdf is now STALE (still describes L0).
 
 Task 1: no change attempted this loop (no principled fix for its cost sensitivity survived loop 1).
+
+## Loop 3 (2026-10-28): hybrid hold (Task 1) and signal blend (Task 2)
+- T1-L3a hybrid hold: on days held overnight with the trend still up, stay in through the day instead of paying 5 bp
+  to exit at 09:30 and re-enter at 14:45. First EDA (`loop3_t1_eda.py`) looked favourable (skipped stretch -4.1 /
+  -0.2 / -2.5 bp by vol tercile, all better than the 5 bp round trip), but it conditioned on the 14:30 re-entry,
+  which depends on the same afternoon prices: a hidden look-ahead. Causal version (`loop3_t1_eda2.py`, decided
+  at 09:15 only): stretch -8.59 bp (t -3.73), benefit of holding through -3.86 bp/day (t -1.66), adds 55 bp of
+  daytime noise. REJECTED before building. Confirms the daily exit is right.
+- T2-L3a blend of raw and residual momentum ranks (50/50, no new param), against adopted L2: halves_median 2.01 ->
+  1.80, offset_mean 2.11 -> 2.03, neigh_mean 1.95 -> 1.89. REJECTED under the rule. Note for the user: it has the
+  best worst case (halves_min 1.11 -> 1.50; time halves 1.78 / 2.08 vs 1.55 / 2.51).
+
+| Task 2 | sharpe | halves_med | halves_min | offset_mean | offset_min | neigh_mean | neigh_min | h1 | h2 | cost2x | early | max_dd | halves_worst_dd | neigh_worst_dd | trades/yr |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L2 adopted | 1.89 | 2.01 | 1.11 | 2.11 | 1.89 | 1.95 | 1.64 | 1.55 | 2.51 | 1.74 | 1.88 | -15.7% | -18.8% | -20.0% | 94 |
+| L3a blend | 1.88 | 1.80 | 1.50 | 2.03 | 1.88 | 1.89 | 1.74 | 1.78 | 2.08 | 1.75 | 1.69 | -17.2% | -18.9% | -20.5% | 101 |
+
+Status after Loop 3: task1.py unchanged since L0; task2.py = L2.

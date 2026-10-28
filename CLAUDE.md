@@ -14,7 +14,7 @@ python -m research.final_eval          # HOLDOUT_UNLOCK inside; writes research/
 python -m research.make_report --name "<name>"   # report.pdf (3 pages) from final_metrics.json
 python research/make_zip.py "<name>"   # <name>.zip: task1.py task2.py report.pdf failed_ideas.md requirements.txt
 ```
-Status (2026-10-28): holdout unlocked; Task 2 had one disclosed fix (D-010) and 4 improvement loops (LOOPS.md, D-011): task2.py = residual momentum + vol-managed sizing (official Sharpe 1.935). Task 1 unchanged. Judge any further change with `python -m research.scorecard t1|t2 <file>`, never full-window Sharpe alone.
+Status (2026-10-28): holdout unlocked; Task 2 = raw + residual momentum blend, daily evaluation (D-012, official Sharpe 2.117); Task 1 unchanged. Judge changes with `research/scorecard.py` AND `research/fairnull.py` (fair persistent-rank null by period, Rule v2 in LOOPS.md), never full-window Sharpe alone.
 
 ## Directory map
 - `harness_public.py`: backtest accounting for both tasks. DO NOT MODIFY.

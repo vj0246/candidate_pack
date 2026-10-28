@@ -1,0 +1,5 @@
+final  trades 299 (null median 239)
+   full                   actual  2.12 | null median  1.71 | increment +0.41 | beats  92% of null
+   2022-03-01..2022-12-31 actual  1.16 | null median  0.37 | increment +0.80 | beats  92% of null
+   2023-01-01..2023-09-30 actual  3.26 | null median  3.23 | increment +0.03 | beats  58% of null
+   2023-10-01..2024-06-30 actual  2.25 | null median  2.04 | increment +0.21 | beats  67% of null

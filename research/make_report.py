@@ -256,7 +256,7 @@ def main(name):
                        T2['sharpe_without_best_year'], 100 * T2['top10_share_of_trade_pnl'])))
 
     # ---------------------------------------------------------------- robustness
-    FN = json.load(open(os.path.join(OUT, 'fairnull.json'))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_L6blend.json'))))
+    FN = json.load(open(os.path.join(OUT, 'fairnull.json'))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_L6blend.json')))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_final.json'))))
     S1c = json.load(open(os.path.join(OUT, 'scorecard_t1_base.json'))); BT = json.load(open(os.path.join(OUT, 'final_boot.json')))
     story.append(P('3. Robustness after the holdout was spent', h2))
     story.append(P('Our first acceptance rule required gains on random half-universes, shifted rebalance days and '
@@ -270,7 +270,7 @@ def main(name):
     lab = lambda a, b: '%s..%s' % (a, b)
     rows = [['Version (Sharpe minus fair random-pick median)', 'Full', 'Random', 'Skill', 'Mar-Dec 2022', 'Jan-Sep 2023', 'Oct 23-Jun 24', 'Worst']]
     for key, nm in (('L0', 'Raw momentum, weekly (after the fix)'), ('L1c', 'Residual momentum, weekly'),
-                    ('L6raw', 'Raw momentum, daily'), ('L6', 'Residual (3 factors), daily'), ('L6blend', 'Blend, daily (submitted)')):
+                    ('L6raw', 'Raw momentum, daily'), ('L6', 'Residual (3 factors), daily'), ('final', 'Blend, daily (submitted)')):
         r = FN[key]; inc = [r[lab(*q)]['increment'] for q in P3]
         rows.append([nm, '%.2f' % r['full']['actual'], '%.2f' % r['full']['null_median'], '%+.2f' % r['full']['increment']] +
                     ['%+.2f' % x for x in inc] + ['%+.2f' % min(inc)])
@@ -303,6 +303,9 @@ def main(name):
     story.append(P('Six tunable parameters per task, all in PARAMS. Untuned constants: the Rs 10 crore liquidity line (from the README) '
                    'and the 35% artifact threshold (from NSE price bands). Task 1 never assumes 25 bars a day. Structural alternatives we '
                    'tried and rejected (long-short trend, breakout entries, soft regime, volatility-adjusted scores, factor-momentum regime, inverse-volatility weights and more) are in '
+                   'failed_ideas.md. Also compared rather than tuned: residual against the market only or against 3 statistical factors, the score mix '
+                   '(raw, residual, blend) and volatility sizing on or off; they are listed in LOOPS.md with their numbers. Ties in the score are broken '
+                   'by the 189-day return, so results do not depend on ticker order. Details in '
                    'failed_ideas.md with their numbers.', small))
     sv = T2['survivorship_liquid_at_start']
     story.append(P((bold('Survivorship bias (Task 2).') + ' The universe is the set of names liquid in October 2026, so stocks '

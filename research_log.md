@@ -116,3 +116,11 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
   inverse-vol weights on the old version did not. Final: L1c (Sharpe 1.935 official, DD -16.4%); random-selection
   null median 0.86, beaten 24/24; bootstrap 90% [0.76, 3.29].
 
+## 2026-10-28: loop 5 with reviewer agents (details in LOOPS.md)
+- Four reviewer agents (look-ahead audits of both tasks, skeptic reviews of both results), then a fifth audit of the
+  new Task 2. No look-ahead anywhere.
+- The skeptics corrected us: Task 1 realistic about 0.9 (2020 H2 = 64% of P&L); Task 2's random null was invalid
+  (book churn) and the robustness proxies ignored the period.
+- Built a fair null by period. The final Task 2 blends raw and residual momentum with daily evaluation: official
+  2.117, skill +0.41, positive in all three periods.
+

@@ -101,6 +101,21 @@ One entry per decision: what, alternatives, evidence. Newest last.
 - **Honesty notes:** L1c missed the pre-registered neighbourhood threshold vs L0 by 0.0015; the in-sample margin over
   1.9 is 0.035. Both are stated in the report.
 
+## D-012 Task 2 final: raw + residual blend, daily evaluation (2026-10-28)
+- **Why the change after D-011:** independent reviews showed (a) our random-pick null churned the book (invalid) and
+  (b) the robustness proxies never tested the time period. New tools: a fair persistent-rank null by period
+  (`research/fairnull.py`) and Rule v2 (best worst-period skill among versions with Sharpe >= 1.9, DD > -25%).
+- **Decision:** score = average of raw and residual (3 statistical factors) momentum ranks; daily evaluation with
+  the rank buffer; fixes from both look-ahead audits.
+  - Official Sharpe 2.117, DD -16.31%.
+  - Skill over the fair null +0.41, by period +0.80 / +0.03 / +0.21.
+- **Alternatives (worst-period skill):** L1c -0.12, L6raw -0.26, L0 -0.27, L6 -0.36.
+- **Honesty notes:**
+  - Rule v2 was defined after seeing four candidates' period results (in response to the review), then applied to
+    all.
+  - Equal-weight all-liquid + regime (not implementable) scores 2.14, so most of the return is universe beta.
+  - Skeptic expectation on fresh data is materially lower than in-sample.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

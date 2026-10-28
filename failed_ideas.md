@@ -73,4 +73,10 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
     median 1.60 vs 1.64). On top of residual momentum they improved the robustness checks slightly (median 2.01 vs
     1.92) but cut the full-window Sharpe to 1.895, below the 1.9 bar, so we left them out: calmer names have smaller
     upside in a momentum book.
+13. **Single-signal momentum with daily evaluation** (loop 5). Against a fair random-pick benchmark (persistent
+    random ranks, same rules), raw momentum added skill of +0.88 / +0.62 / -0.26 Sharpe in our three periods and
+    3-factor residual momentum +0.68 / -0.36 / +1.12. Each failed in a different period (raw in the cluster sell-off
+    of early 2024, residual in the high-beta rally of 2023), so we submit their average (+0.80 / +0.03 / +0.21).
+14. **Monthly rebalancing on the residual version** (loop 5). Full-window Sharpe 2.02 looked better, but shifting the
+    rebalance day dropped it as low as 1.42 and the random half-universe median fell from 1.92 to 1.43: calendar luck.
 

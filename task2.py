@@ -19,12 +19,14 @@ Idea
 
 Rules, evaluated after each close (orders fill the next trading day)
   1. Regime: build an equal-weight index from the universe's daily returns (clipped at +-20%). If it is below its
-     `regime_days` simple average (or its average over the history available, if shorter but at least a month),
-     sell everything at the next open and buy nothing.
+     `regime_days` simple average, sell everything at the next open and buy nothing. With a short history the regime
+     uses what exists (at least 21 days) and the score uses only the horizons that fit, so nothing is bought before
+     64 days of history; the full definition applies from 190 days.
   2. Score eligible stocks. Eligible = 60-day median traded value >= Rs 10 crore, full history for the horizons,
-     positive return over the shortest horizon, and no single-day move above 35% inside the lookback (only a
-     corporate action or bad data can do that: NSE price bands are at most 20%). Returns use the last traded price,
-     so a missing day can neither hide such a jump nor void a lookback anchor.
+     positive return over the shortest horizon, and no single-day move above 35% inside the lookback. Such moves
+     are mostly unadjusted corporate actions or bad data (e.g. NMDC +85.7% on 2022-10-27); a genuine one (ZEEL +40%
+     in Sep 2021) also excludes the name for one lookback, a deliberately conservative trade-off. Returns use the
+     last traded price, so a missing day can neither hide such a jump nor void a lookback anchor.
      Score = average of two percentile ranks, each averaged over the horizons:
        raw momentum       = return over the horizon,
        residual momentum  = sum of daily residual returns over the horizon / their volatility, where residuals
@@ -105,7 +107,9 @@ def _scores(close, volume, horizons):
     resid = pd.DataFrame(R - F @ B, index=r.index, columns=r.columns)
     sd = resid.std().replace(0.0, np.nan)
     score = pd.concat([resid.iloc[-h:].sum() / (sd * np.sqrt(h)) for h in hs], axis=1)
-    return (score.rank(pct=True).mean(axis=1) + rets[ok].rank(pct=True).mean(axis=1)) / 2
+    blend = (score.rank(pct=True).mean(axis=1) + rets[ok].rank(pct=True).mean(axis=1)) / 2
+    # exact ties are common in an average of ranks; break them by the longest-horizon raw return, not by ticker order
+    return blend + 1e-6 * rets[ok].iloc[:, -1].rank(pct=True)
 
 
 def _basket_vol_scale(close, top, state):
@@ -130,7 +134,8 @@ def orders(date, hist, portfolio, params, state):
     if _is_rebalance_day(close.index, params['rebalance']):
         rank = _scores(close, hist['volume'].iloc[-TAIL:], params['horizons']).rank(ascending=False, method='first')
         top = list(rank[rank <= params['n_pos']].index)
-        sells = {s for s in held if rank.get(s, np.inf) > params['hold_rank']}
+        # no valid ranking (too few eligible names): keep holdings, rely on the regime and the stops
+        sells = {s for s in held if rank.get(s, np.inf) > params['hold_rank']} if len(rank) else set()
         n_free = params['n_pos'] - len(held) + len(sells)
         recent_high = close.iloc[-min(params['horizons']):].max()
         intact = close.iloc[-1] >= (1 - params['trail_stop']) * recent_high

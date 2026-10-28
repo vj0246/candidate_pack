@@ -295,3 +295,19 @@ L6blend = average of raw and PCA-3 residual percentile ranks on L6 infrastructur
 - report.pdf rewritten: invalid null claims removed; fair-null table by period; rule v2; EW reference; Task 1
   honesty (2020 H2 = 64% of P&L, expectation about 0.9, wf_oos is a proxy).
 - PENDING: look-ahead audit of the new task2.py by a reviewer agent (launched, not yet reported).
+
+### Audit of the adopted task2.py and fixes (loop 5 close)
+- Reviewer agent: no look-ahead (future-noise perturbation: equity, order lists and state bit-identical up to each
+  cutoff); SVD sign-invariant; thread-count invariant; the earlier audit's fixes confirmed; invariants hold.
+- Findings fixed:
+  (1) score ties were broken by alphabetical column order (about 0.02 Sharpe of noise) -> ties now broken by the
+      189-day return; reversed column order now gives identical equity;
+  (2) docstring overstated the short-history behaviour (nothing can be bought before 64 rows) -> corrected;
+  (3) "NSE bands <= 20%" is false for F&O stocks -> the 35% filter is now described as a conservative trade-off;
+  (4) fewer than 10 eligible names would sell the whole book -> rank-based sells are skipped without a valid
+      ranking (never triggered in the data).
+  Disclosure added to the report: number of statistical factors, score mix and vol sizing were compared, not tuned.
+- Final task2.py, official harness: Sharpe 2.117, CAGR 48.09%, DD -16.31%, 299 trades.
+  - Fair null: +0.41 full; by period +0.80 / +0.03 / +0.21 (positive in all three).
+  - Bootstrap 90% [0.88, 3.51]; 2x cost 1.95; 13 of 18 grid cells >= 1.9; liquid-at-start 1.82; best year
+    removed 1.21.

@@ -26,6 +26,11 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
 6. **"Premium alive" filter** (trade only while the trailing m-night overnight return is positive). m = 20/60/120:
    1.71 / 2.13 / 1.52 versus 1.95 without it. No plateau; an extra parameter that fits noise.
 
+7. **Volatility gate on overnight nights** (trade only when trailing 20-day vol >= 10%, loop 1). Walk-forward
+   out-of-sample Sharpe fell from 1.82 to 1.57 and the neighbourhood mean from 1.68 to 1.59 (2x-cost Sharpe rose
+   from 0.59 to 0.72). Calm nights still earn +6.6 bp net (t 2.4); the premium scales with risk, but a +1/0
+   position cannot scale, and gating throws profitable nights away.
+
 ## Task 2
 
 Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 to Sep 2023.

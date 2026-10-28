@@ -89,6 +89,18 @@ One entry per decision: what, alternatives, evidence. Newest last.
   - Accepted; Task 2 frozen. Caveat: in the full-window grids the chosen cell is now near the top (neighbours
     1.42 to 2.01, most below 1.9), so the margin over the 1.9 bar is not robust to parameter changes.
 
+## D-011 Improvement loops and final Task 2 choice (2026-10-28)
+- **Process:** four loops judged on out-of-sample proxies (`research/scorecard.py`) under a rule written before the
+  loops (LOOPS.md). Task 1: 3 ideas, all rejected; unchanged. Task 2: 8 candidates.
+- **Decision (user objective: clear the in-sample bar AND be best out of sample):** submit L1c = residual momentum
+  (Blitz, Huij and Martens 2011) + volatility-managed new-buy sizing (Barroso and Santa-Clara 2015), same 6 PARAMS.
+  - Official harness: Sharpe 1.935, DD -16.36%.
+  - Half-universe median 1.92 (was 1.64); offsets 2.05 (1.82); neighbourhood 1.92 (1.87); survivorship 1.73 (1.52).
+- **Alternatives:** L0 (1.98 in-sample, weaker on every proxy); L2 = L1c + inverse-vol weights (best proxies, but
+  1.895 in-sample, below the bar).
+- **Honesty notes:** L1c missed the pre-registered neighbourhood threshold vs L0 by 0.0015; the in-sample margin over
+  1.9 is 0.035. Both are stated in the report.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

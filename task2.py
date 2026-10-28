@@ -10,8 +10,7 @@ Idea
   Momentum's known weakness is a broad sell-off, when yesterday's winners fall hardest, so
     - we hold nothing while the broad market (an equal-weight index of the whole universe) is below its average,
     - new positions are sized down when the momentum basket itself is unusually volatile (Barroso and Santa-Clara
-      2015: momentum risk is predictable from its own recent volatility),
-    - within the basket, calmer names get larger weights (inverse volatility), and
+      2015: momentum risk is predictable from its own recent volatility), and
     - every position carries a trailing stop.
   Cash earns nothing here, but Sharpe is measured against zero, so sitting out a falling market costs no Sharpe.
 
@@ -26,9 +25,9 @@ Rules, evaluated after each close (orders fill the next trading day)
   3. Sell holdings ranked worse than `hold_rank` (or no longer eligible). Buy the best-ranked names inside the top
      `n_pos` that we do not hold, until `n_pos` positions are open. A new buy must trade within `trail_stop` of its
      high over the shortest horizon: we never buy a name our own trailing stop would treat as broken.
-  4. New-buy weight = 1/n_pos x min(1, typical basket volatility / current basket volatility) x (median volatility
-     of the top n_pos / the name's own volatility), capped at 15%. Basket = today's top n_pos names, volatility over
-     126 days; "typical" = the median of the values this strategy has seen so far.
+  4. New-buy weight = 1/n_pos x min(1, typical basket volatility / current basket volatility), capped at 15%.
+     Basket = today's top n_pos names, volatility over 126 days; "typical" = the median of the values this strategy
+     has seen so far.
   5. Every day, place a stop-sell `trail_stop` below the highest close since entry.
 
 Causality: everything is computed from `hist`, which the harness slices to data up to `date`; `state` only stores
@@ -122,13 +121,9 @@ def orders(date, hist, portfolio, params, state):
         buys = [s for s in rank[rank <= params['n_pos']].sort_values().index
                 if s not in held and intact[s]][:max(n_free, 0)]
 
-        base = min(1.0 / params['n_pos'], 0.15) * _basket_vol_scale(close, top, state)
-        vol = close.iloc[-64:].pct_change(fill_method=None).std()
-        ref = vol[top].median() if top else np.nan
+        weight = min(1.0 / params['n_pos'], 0.15) * _basket_vol_scale(close, top, state)
         out += [{'symbol': s, 'side': 'sell', 'type': 'market'} for s in sorted(sells)]
-        for s in buys:
-            w = base * ref / vol[s] if np.isfinite(ref) and vol[s] > 0 else base
-            out.append({'symbol': s, 'side': 'buy', 'type': 'market', 'weight': float(min(w, 0.15))})
+        out += [{'symbol': s, 'side': 'buy', 'type': 'market', 'weight': weight} for s in buys]
 
     for s, p in held.items():
         if s not in sells:

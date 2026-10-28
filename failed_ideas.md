@@ -69,4 +69,8 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
 11. **Raw + residual momentum blend** (loop 3). Median half-universe Sharpe 1.80 vs 2.01 for residual momentum alone,
     although its worst half-universe was better (1.50 vs 1.11). Averaging the two signals dilutes residual
     momentum's protection in cluster sell-offs.
+12. **Inverse-volatility weights within the basket** (loop 2). On the earlier version they did nothing (half-universe
+    median 1.60 vs 1.64). On top of residual momentum they improved the robustness checks slightly (median 2.01 vs
+    1.92) but cut the full-window Sharpe to 1.895, below the 1.9 bar, so we left them out: calmer names have smaller
+    upside in a momentum book.
 

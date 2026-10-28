@@ -134,3 +134,25 @@ Status after Loop 3: task1.py unchanged since L0; task2.py = L2.
 Open decision for the user: L2 (better on every OOS proxy, full-window Sharpe 1.895 just under the 1.9 bar) vs
 L0 (full-window 1.98) vs L3a (most consistent: worst half-universe 1.50; median metrics lower). report.pdf to be
 regenerated after the choice.
+
+## Final choice (2026-10-28, user objective: win in-sample AND out-of-sample)
+Among tested Task 2 versions that clear the 1.9 full-window bar, pick the best on the OOS proxies:
+
+| Version | full-window | halves_med | offset_mean | neigh_mean | early | worst DD (halves / neigh) |
+|---|---|---|---|---|---|---|
+| L0 | 1.98 | 1.64 | 1.82 | 1.87 | 1.52 | -21.4% / -24.2% |
+| L1b vol sizing | 2.03 | 1.66 | 1.91 | 1.97 | 1.58 | -19.1% / -20.0% |
+| **L1c residual momentum + vol sizing (SUBMITTED)** | **1.935** | **1.92** | **2.05** | 1.92 | **1.73** | **-18.7% / -19.9%** |
+| L2 (L1c + inverse-vol weights) | 1.895 (fails bar) | 2.01 | 2.11 | 1.95 | 1.88 | -18.8% / -20.0% |
+
+- task2.py rewritten as L1c (clean, NaN guards); reproduces the scored L1c exactly. Official harness: Sharpe 1.935,
+  DD -16.36%, CAGR 36.43%, 217 trades.
+- Random-selection null (24 seeds): median 0.86 (5% to 95%: 0.36 to 1.21); actual beats 24/24 (also 24/24 against
+  positive-63-day random picks).
+- Block bootstrap 90%: Task 1 [0.83, 2.61], Task 2 [0.76, 3.29].
+- Full-window grids for L1c: 1.53 to 2.10, 10 of 18 cells >= 1.9 (L0: most below 1.9). Monthly rebalance scores 2.02;
+  not switched (post hoc).
+- Caveat: the in-sample margin is 0.035, and L1c missed the pre-registered neighbourhood threshold vs L0 by 0.0015;
+  both stated in the report. Task 1 unchanged.
+- report.pdf regenerated (3 pages) with a new section 3 (out-of-sample robustness) and a full disclosure of
+  post-holdout changes.

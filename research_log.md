@@ -106,3 +106,13 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
 - Full-window grids: n_pos x stop 1.53 to 2.01; regime x hold_rank 1.42 to 1.98; single horizons 1.52 to 1.68.
   The chosen cell is near the top, so clearing 1.9 is not robust to parameter changes; the robust claim is about
   1.5 to 2.0 Sharpe with DD under 25%. Task 2 frozen.
+
+## 2026-10-28: improvement loops (details in LOOPS.md)
+- Built `research/scorecard.py`; baseline proxies: Task 1 wf_oos 1.82, neigh 1.68, cost2x 0.59; Task 2 halves
+  median 1.64, offsets 1.82, neighbourhood 1.87, survivorship 1.52.
+- Task 1: vol gate, hybrid hold (first check had a hidden look-ahead; causal check -3.9 bp/day) and no other change
+  passed. Unchanged.
+- Task 2: residual momentum and vol-managed sizing helped; factor-momentum regime, raw+residual blend and
+  inverse-vol weights on the old version did not. Final: L1c (Sharpe 1.935 official, DD -16.4%); random-selection
+  null median 0.86, beaten 24/24; bootstrap 90% [0.76, 3.29].
+

@@ -86,7 +86,8 @@ def _scores(close, volume, horizons, null=None):
     if null is not None:
         seed, day, mode = null
         pool = (liquid & clean & rets.notna().all(axis=1)) if mode == 'all' else ok
-        return pd.Series(np.random.default_rng([seed, day]).random(int(pool.sum())), index=pool.index[pool])
+        vals = pd.Series(np.random.default_rng([seed, day]).random(len(pool)), index=pool.index)  # keyed by symbol
+        return vals[pool]
 
     r = window[rets.index[ok]].fillna(0.0).clip(-0.2, 0.2)
     if r.shape[1] < 10:
@@ -122,7 +123,7 @@ def orders(date, hist, portfolio, params, state):
 
     out, sells = [], set()
     if _is_rebalance_day(close.index, params['rebalance']):
-        rank = _scores(close, hist['volume'].iloc[-TAIL:], params['horizons'], (params['null_seed'], date.toordinal(), params['null_mode'])).rank(ascending=False, method='first')
+        rank = _scores(close, hist['volume'].iloc[-TAIL:], params['horizons'], (params['null_seed'], date.toordinal() // 7, params['null_mode'])).rank(ascending=False, method='first')
         top = list(rank[rank <= params['n_pos']].index)
         sells = {s for s in held if rank.get(s, np.inf) > params['hold_rank']}
         n_free = params['n_pos'] - len(held) + len(sells)

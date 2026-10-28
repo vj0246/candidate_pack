@@ -1,0 +1,60 @@
+"""
+Task 1: trend-gated overnight hold on Nifty 50 futures.
+
+Idea
+  On Nifty, the return is earned overnight and given back during the session. On 2017-2020 bars the close-to-open
+  gap averaged about +15 bp a night while open-to-close lost about 10 bp a day, with the same signs in every year.
+  The overnight premium is concentrated in uptrends: about +19 bp a night when the index is above its 20-day
+  average, about +10 bp below it (not significant). So: late in the session, if the index is in an uptrend on both a
+  short and a long horizon, buy the future, hold it overnight, and sell after the first bar of the next morning.
+  Otherwise stay in cash (which earns the 6% liquid-fund rate).
+
+Timing
+  - Entry is decided on the close of the first bar at or after `t_in` and filled at the next bar's open. 14:30 leaves
+    two spare bars, so even a 2-bar fill delay still fills before the close.
+  - Exit is decided on the close of the first bar at or after `t_out` (normally the 09:15 bar), so the exit fills at
+    the 09:30 open, a continuous-trading price, not the 09:15 opening-auction print.
+
+Causality
+  The trend filter compares the current bar's close with averages of COMPLETED daily closes (days before today).
+  Nothing uses a later bar. The function gives the same value at bar i whether or not later bars exist.
+"""
+import numpy as np
+import pandas as pd
+
+PARAMS = {
+    'n_fast': 10,      # LOOP5 variant: faster short trend filter
+    'n_slow': 100,     # long trend filter: days in the SMA of completed daily closes
+    't_in': 1430,      # entry decision time (HHMM, bar start)
+    't_out': 915,      # exit decision time (HHMM, bar start)
+}
+NEIGHBORS = {'n_fast': [5, 20], 'n_slow': [50, 200], 't_in': [1400], 't_out': [945]}
+
+
+def _sma_of_completed_days(bars, n):
+    """Mean of the last n completed daily closes, aligned to every bar of the following day (NaN in warm-up)."""
+    day = bars.index.normalize()
+    daily_close = bars['close'].groupby(day).last()
+    sma = daily_close.rolling(n, min_periods=n).mean().shift(1)
+    return sma.reindex(day).to_numpy()
+
+
+def positions(bars: pd.DataFrame, params: dict) -> pd.Series:
+    close = bars['close'].to_numpy()
+    hhmm = bars.index.hour * 100 + bars.index.minute
+    day = bars.index.normalize()
+    new_day = np.r_[True, day[1:] != day[:-1]]
+    uptrend = (close > _sma_of_completed_days(bars, params['n_fast'])) & \
+              (close > _sma_of_completed_days(bars, params['n_slow']))     # NaN compares False: flat in warm-up
+
+    want = np.zeros(len(bars))
+    pos, exit_done, entry_done = 0.0, False, False
+    for i in range(len(bars)):
+        if new_day[i]:
+            exit_done = entry_done = False
+        if not exit_done and hhmm[i] >= params['t_out']:
+            pos, exit_done = 0.0, True
+        if not entry_done and hhmm[i] >= params['t_in']:
+            pos, entry_done = (1.0 if uptrend[i] else 0.0), True
+        want[i] = pos
+    return pd.Series(want, index=bars.index)

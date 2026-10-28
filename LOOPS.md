@@ -191,3 +191,49 @@ Task 2 results and of the loop selection process.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | L5 daily (on L1c) | 1.98 | 2.05 | 1.37 | 1.98 | 1.98 | 1.92 | 1.71 | 1.96 | 2.04 | 1.82 | 1.92 | -19.3% | -21.5% | -24.4% | 115 |
 | L5 PCA-3 + daily | 2.24 | 2.04 | 1.18 | 2.24 | 2.24 | 2.08 | 1.54 | 1.77 | 3.06 | 2.06 | 2.10 | -15.3% | -16.4% | -18.5% | 125 |
+
+### Agent findings so far (loop 5)
+- Task 1 look-ahead audit: no look-ahead. Verified at 7,243 truncation cuts with bit-identical SMAs (a mutant without
+  `shift(1)` fails 4,584 of them), whole-prefix equality on 914 cuts incl. the Muhurat day, holidays and a synthetic
+  2022-2026 extension with odd sessions; all 608 trades fill 14:45 -> 09:30. Findings:
+  (1) our `strict_lookahead` and the harness check compare only the last position, so a real leak (no `shift(1)`)
+  passes both: low power;
+  (2) `wf_oos` re-slices the same window around a centre chosen on 2017-2020, so it is a robustness proxy, not clean
+  OOS; the only clean figure is the 2021 holdout (0.94);
+  (3) an afternoon Muhurat session costs about 0.1% once;
+  (4) a hidden-only run without train warm-up sits flat for about 5 months.
+- Task 1 skeptic: partly believe; realistic hidden Sharpe about 0.9.
+  - 2020 H2 = 64.5% of P&L; without 2020 0.88 (deflated 0.32 to 0.70); about 94 trials (15 to 30 effective).
+  - Breakeven 4.3 bp/side without 2020; a 4 bp/night futures-capture haircut kills it outside 2020.
+  - The trend gate's value is mostly 2020 crash avoidance: ungated overnight scored 1.35 in the holdout vs 0.94 gated.
+- Follow-up candidates, both prompted by full-sample observations (disclosed):
+  - T1-L5b faster gate 10/100: wf_oos 1.84 (+0.02), neigh 1.75 (+0.07), year_min 0.57, ex-2020 1.14, holdout 1.43.
+    REJECTED: fails wf_oos, and in 2017-2020 a 10-day gate scored worse than 20 (1.75 vs 1.95). Its advantage comes
+    from the holdout year, so adopting it would be holdout-fitting.
+  - T1-L5c single 20-day gate (drops n_slow): wf_oos 1.81, neigh 1.61, year_min 0.60, 2017-19 1.26 vs 0.89,
+    160 trades/yr. REJECTED. The 100-day filter mostly buys 2020 crash protection at the cost of balance in normal
+    years.
+- Task 1 stays unchanged. Report to add: 2020 H2 share, trial count, realistic expectation, wf_oos as a proxy.
+- Random-selection null for the PCA-3 + daily candidate: two failed attempts (my bugs, not the strategy's):
+  (1) random scores redrawn daily -> median -2.7, invalid (daily churn);
+  (2) week-constant scores, but assigned by position in the eligible pool, so any pool change reshuffled identities
+      -> median -0.65, invalid.
+  Fixed (3): scores keyed by symbol and constant within a week (verified identical across days of a week). Random picks
+  median 0.97 (5% to 95%: 0.59 to 1.54); positive-momentum random picks median 1.00 (0.64 to 1.37). The candidate's
+  2.24 beats 24/24 in both. Selection adds about +1.25 Sharpe.
+- Task 2 look-ahead audit (of L1c): no look-ahead; future-noise perturbation leaves past equity bit-identical; order
+  invariants hold; runtime linear (~35 ms per call, 2x data fine). Robustness findings:
+  (1) the regime needs 100 days, so with a short warm-up it sits in cash about 100 days (their test: 2.57 -> 1.82);
+  (2) a NaN day before a jump hides it from the artifact filter;
+  (3) a NaN close at a lookback anchor voids eligibility and can force a sell;
+  (4) the stop peak is read from a 260-row tail;
+  (5) vol sizing adds only about +0.03 Sharpe in-sample and depends on the start date (noise about 0.15);
+  (6) half-universes were used for selection, so they are no longer independent; the "early" test only removes
+      late-bloomers, it does not test dead names.
+- L6 final candidate = PCA-3 residual + daily evaluation + fixes for (1)-(4): regime uses the available history (min
+  21 days), forward-filled prices for returns, artifact detection and anchors; stop peak from full history. Results
+  vs current L1c: halves_median +0.067, offset_mean +0.214, neigh_mean +0.157, worst DDs -16.4% / -18.5%, early 2.10,
+  full 2.27, cost2x 2.08. PASSES. Swap after the Task 2 skeptic reports; a fresh look-ahead agent audits the swapped
+  file.
+- research/common.py strict_lookahead now compares the whole position prefix (audit finding: last-value checks miss
+  leaks in thresholded signals).

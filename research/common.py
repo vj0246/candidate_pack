@@ -68,7 +68,8 @@ def t1_run(fn, params, split='dev', delay=0, cost_mult=1.0, bars=None, want=None
 
 
 def strict_lookahead(fn, bars, params, full, n=40, seed=0):
-    """Stronger than the harness check: n random cut points plus cuts at first and last bars of random days."""
+    """Stronger than the harness check: n random cut points plus cuts at first and last bars of random days, comparing
+    the whole position prefix (a last-value check misses leaks that rarely flip a thresholded signal)."""
     rng = np.random.default_rng(seed)
     day = bars.index.normalize()
     first = np.flatnonzero(np.r_[True, day[1:] != day[:-1]])
@@ -78,7 +79,7 @@ def strict_lookahead(fn, bars, params, full, n=40, seed=0):
     bad = []
     for k in sorted(set(int(x) for x in cand)):
         p = H.task1_positions(as_module(fn), bars.iloc[:k + 1], params)
-        if p.iloc[-1] != full.iloc[k]:
+        if not np.array_equal(p.to_numpy(), full.to_numpy()[:k + 1]):   # whole prefix, not just the last value
             bad.append(str(bars.index[k]))
     return bad
 

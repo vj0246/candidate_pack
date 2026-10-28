@@ -50,6 +50,27 @@ One entry per decision: what, alternatives, evidence. Newest last.
 - **Known risks:** relies on the overnight premium persisting into 2022 to 2026; 2x costs halve the Sharpe;
   2017-style calm grind-ups earn about the cash rate.
 
+## D-008 Task 2 architecture: multi-horizon momentum + breadth regime + trailing stop (2026-10-28)
+- **Decision:** weekly, hold the top 15 liquid names by mean percentile rank of 63/126/189-day returns (positive
+  63-day return required; keep while rank <= 30). Equal weight 1/15. If the equal-weight universe index is below its
+  100-day SMA, sell everything. 15% trailing stop from the highest close since entry. No new buys on names with any
+  |daily move| > 35% in the lookback (corporate-action artifacts such as NMDC +85.7% on 2022-10-27).
+- **Evidence:** half A Sharpe 2.15, DD -12.2%; half B 1.98, DD -16.3%; 2x cost 2.01 / 1.85; 3x3 grids mostly 1.5 to
+  2.4; regime_days 150 is clearly worse (too slow).
+- **Parameters (6, all in PARAMS):** n_pos {10, 12, 15}, horizons {63}, {126}, {189}, {63,126,189}, hold_rank
+  {15, 20, 30, 45}, regime_days {50, 100, 150}, trail_stop {0, 0.10, 0.12, 0.15, 0.20}, rebalance {monthly, weekly}.
+  Structural alternatives (Nifty regime, soft regime, breakout entry, vol-adjusted score, own-trend filter) were
+  tried and rejected; listed in failed_ideas.md with numbers.
+- **Known risks:** profit is concentrated (top 10 trades = 83% / 97% of summed trade P&L); 2022 Sharpe < 1.3;
+  rebalance-weekday luck about +-0.2 Sharpe; survivorship (D-009).
+
+## D-009 Survivorship estimate (2026-10-28)
+- **Finding:** restricting the universe to names already liquid at the window start drops Sharpe 2.15 to 1.66 (A)
+  and 1.98 to 1.43 (B), and CAGR by about 14 points; DD unchanged.
+- **Reading:** an upper bound on the "late bloomer" share. Part is a genuine effect (newly liquid names attract flows)
+  and part is the smaller candidate pool; the rest is survivorship. Dead names cannot be added back without
+  point-in-time delisting data.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

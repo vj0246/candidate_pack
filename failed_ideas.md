@@ -27,3 +27,23 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
    1.71 / 2.13 / 1.52 versus 1.95 without it. No plateau; an extra parameter that fits noise.
 
 ## Task 2
+
+Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 to Sep 2023.
+
+1. **Template: top 10 by 6-month return, monthly, no risk control.** 1.24 / 1.64, DD -25.3% / -24.1%. Always fully
+   invested, so it eats every broad sell-off; the DD alone fails the bar.
+2. **Own-trend filter (stock must be above its 100-day SMA).** Alone 1.18 / 1.60 (no better than the template). In
+   the final design it made no difference at all (2.13 / 2.11 with and without), so it was removed: a positive 63-day
+   return plus the trailing stop already do its job.
+3. **Nifty 50 regime filter (Nifty above its 200-day SMA) instead of an equal-weight universe filter.** 1.52 / 1.44,
+   DD -20.8% / -24.0%, vs 1.71 / 1.92 for the universe filter. We hold mid and small caps; Nifty 50 turns too late
+   for them.
+4. **Soft regime (block new buys when risk-off, but keep holdings).** 1.19 / 1.47, DD -18.7% / -18.5%. Exiting
+   everything when breadth breaks is where the drawdown protection comes from.
+5. **Breakout entries (daily stop-buy at the prior 20-day high for top-ranked names).** 1.52 / 2.01, DD -14.2% /
+   -15.9%. Not better than buying at the open, and more moving parts. Confirmation costs entry price.
+6. **Volatility-adjusted momentum (return / volatility).** 1.57 / 1.93 vs 1.71 / 1.92 raw. In this bull-market sample
+   high-volatility winners kept winning (EDA: low-vol factor IC -0.035).
+7. **Tight 10% trailing stop.** 1.47 / 1.84 with 108 / 116 trades a year. Normal noise in mid caps triggers it.
+8. **Monthly rebalancing.** 1.67 to 1.72 / 1.80 to 2.08 vs 2.13 / 2.11 weekly. Monthly reacts too slowly to new
+   leaders and to names losing momentum.

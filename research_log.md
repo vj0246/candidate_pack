@@ -55,3 +55,28 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
   sessions handled.
 - 3x3 n_fast x n_slow: 1.57 to 2.30, DD -2.8% to -5.0%. t_in 14:45 breaks under a 2-bar delay, as designed.
 - Weak spots: 2017 earned 4.7% (below cash); about 116 round trips a year makes 2x costs the binding stress.
+
+## 2026-10-28: Task 2 EDA (half A, `research/t2_eda.py`)
+- 292 names; 46 listed after data start (24 after eval start); 26 mid-history NaN gaps; no zero-volume days.
+- |daily move| > 25%: ZEEL +31.7% and +40.0% (Sep 2021, real news), NMDC +85.7% on 2022-10-27 (artifact, likely
+  the NMDC Steel demerger). Artifacts can be up-moves.
+- Liquid (>= Rs 10 cr) names: 153 to 183 of about 260 priced.
+- Eval window to dev end: Nifty +16.9% (Sharpe 0.82, DD -15.3%); equal-weight liquid universe +47.0% (Sharpe 1.69,
+  DD -19.3%). Survivorship makes "hold everything" nearly hit the 1.9 bar.
+- Monthly rank ICs over 18 months: all momentum flavours positive (0.028 to 0.059, t 1.0 to 2.6); low vol negative;
+  5-day reversal zero. Too little power to select a flavour from data; use priors.
+
+## 2026-10-28: Task 2 variants (`research/t2_strat.py`, `t2_grid.py`)
+- Regime filter is the main gain (Sharpe +0.4, DD -25% to -18%). Universe-breadth regime > Nifty-200 regime.
+  Hard exit > soft.
+- 15 names + 15% trailing stop + weekly rebalance with a 2x rank buffer: 1.71 / 1.92.
+- Multi-horizon blend of 63/126/189-day ranks: 2.13 / 2.11 (each single lookback 1.71 to 2.15).
+- Own-trend filter redundant (identical results without it). Breakout entries, vol-adjusted score, 10% stop and
+  monthly rebalance all worse (failed_ideas.md).
+
+## 2026-10-28: task2.py candidate (`research/t2_candidate.py`, `t2_survivorship.py`)
+- A: Sharpe 2.15, CAGR 39.5%, DD -12.2%, 75 trades/yr, avg hold 30 days. B: 1.98, 36.6%, -16.3%, 77 trades/yr.
+- 2x costs: 2.01 / 1.85. Rebalance shifted 1 day: 2.22 / 2.14; 2 days: 1.83 / 1.79.
+- Top-10 trades = 83% (A) / 97% (B) of summed trade P&L. Best year (2023) removed: 0.78 / 1.25.
+- Regime flips: 7 in 19 months (one wasted 1-day flip in Dec 2022). Risk-on 68% of days.
+- Survivorship probe: liquid-at-start universe only gives 1.66 / 1.43 (CAGR 25.8% / 21.7%).

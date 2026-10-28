@@ -18,7 +18,9 @@ Rules, evaluated after each close (orders fill the next trading day)
      positive return over the shortest horizon, and no single-day move above 35% inside the lookback (that can only
      be a corporate action or bad data: NSE price bands are at most 20%).
   3. Sell holdings ranked worse than `hold_rank` (or no longer eligible). Buy the best-ranked names inside the top
-     `n_pos` that we do not hold, until `n_pos` positions are open, each at 1/n_pos of portfolio value.
+     `n_pos` that we do not hold, until `n_pos` positions are open, each at 1/n_pos of portfolio value. A new buy
+     must trade within `trail_stop` of its high over the shortest horizon: we never buy a name that our own
+     trailing stop would treat as broken (this stops the stop-out / buy-back loop in momentum-cluster sell-offs).
   4. Every day, place a stop-sell `trail_stop` below the highest close since entry.
 
 Causality: everything is computed from `hist`, which the harness slices to data up to `date`.
@@ -84,7 +86,10 @@ def orders(date, hist, portfolio, params, state):
         rank = _scores(close, hist['volume'].iloc[-TAIL:], params['horizons']).rank(ascending=False, method='first')
         sells = {s for s in held if rank.get(s, np.inf) > params['hold_rank']}
         n_free = params['n_pos'] - len(held) + len(sells)
-        buys = [s for s in rank[rank <= params['n_pos']].sort_values().index if s not in held][:max(n_free, 0)]
+        recent_high = close.iloc[-min(params['horizons']):].max()
+        intact = close.iloc[-1] >= (1 - params['trail_stop']) * recent_high
+        buys = [s for s in rank[rank <= params['n_pos']].sort_values().index
+                if s not in held and intact[s]][:max(n_free, 0)]
         weight = min(1.0 / params['n_pos'], 0.15)
         out += [{'symbol': s, 'side': 'sell', 'type': 'market'} for s in sorted(sells)]
         out += [{'symbol': s, 'side': 'buy', 'type': 'market', 'weight': weight} for s in buys]

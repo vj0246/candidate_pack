@@ -96,3 +96,13 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
   SJVN, MRPL, MANINDS, TFCILTD, TATAINVEST twice each.
 - The design inconsistency ("buys what the stop would sell") was knowable before the holdout, but it was found by
   looking at the holdout. Any fix from here is holdout-informed and must be reported as such.
+
+## 2026-10-28: Task 2 single disclosed fix (D-010, user approved)
+- Rule: a new buy must close within trail_stop of its 63-day high. No new parameter.
+- Dev halves: 2.16 / 1.99 (was 2.15 / 1.98). Official harness, full window: Sharpe 1.979, CAGR 47.18%, DD -19.54%,
+  240 trades. Years 2022 +20.2%, 2023 +74.9%, 2024 H1 +16.8%.
+- Final metrics: 2x cost 1.82; zero cost 2.11; best year (2023) removed 1.25; top-10 trades 68% of trade P&L;
+  survivorship probe (317 liquid-at-start names) 1.52; monthly rebalance 1.82.
+- Full-window grids: n_pos x stop 1.53 to 2.01; regime x hold_rank 1.42 to 1.98; single horizons 1.52 to 1.68.
+  The chosen cell is near the top, so clearing 1.9 is not robust to parameter changes; the robust claim is about
+  1.5 to 2.0 Sharpe with DD under 25%. Task 2 frozen.

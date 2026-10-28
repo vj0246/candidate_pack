@@ -47,3 +47,9 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
 7. **Tight 10% trailing stop.** 1.47 / 1.84 with 108 / 116 trades a year. Normal noise in mid caps triggers it.
 8. **Monthly rebalancing.** 1.67 to 1.72 / 1.80 to 2.08 vs 2.13 / 2.11 weekly. Monthly reacts too slowly to new
    leaders and to names losing momentum.
+9. **Our own first frozen version (no buy-side consistency with the stop).** Passed dev (2.15 / 1.98), but on the
+   full window with all names it scored Sharpe 1.64, DD -24.1%, and 1.02 on the Oct 2023 to Jun 2024 holdout. In
+   the Feb to Mar 2024 momentum-cluster sell-off it stopped out of names, bought the same still-top-ranked names
+   back at the next weekly rebalance, and stopped out again (WEBELSOLAR three times). Fixed by refusing to buy a
+   name already more than `trail_stop` below its 63-day high. This fix was found by looking at the holdout, and is
+   disclosed as such.

@@ -71,6 +71,24 @@ One entry per decision: what, alternatives, evidence. Newest last.
   and part is the smaller candidate pool; the rest is survivorship. Dead names cannot be added back without
   point-in-time delisting data.
 
+## D-010 Task 2 post-holdout fix, pre-registered before coding (2026-10-28)
+- **Context:** after the holdout unlock, Task 2 scored Sharpe 1.64 / DD -24.1% on the full window. The drawdown
+  (Feb to Mar 2024) came from a stop-then-rebuy loop: names stopped out were still top-ranked and were bought back
+  at the next weekly rebalance, then stopped out again.
+- **Hypothesis:** buying a name that is already more than `trail_stop` below its recent high contradicts our own
+  exit rule (the trailing stop says such a name is in a momentum break). Blocking those buys removes the loop.
+- **Rule (exactly one change):** a NEW buy requires close >= (1 - trail_stop) x the highest close over the shortest
+  momentum horizon (63 days). Held names keep the existing hold rules. No new parameter: reuses `trail_stop` and
+  `horizons`.
+- **Test order:** (1) dev half A and validation half B (pre-holdout dates); (2) the official harness on the full
+  window, once. Accept the outcome whatever it is. No further Task 2 tuning on the full window after this.
+- **User approval:** one disclosed, holdout-informed fix, reported as such. The hidden data remains the true test.
+- **Outcome:**
+  - Dev half A 2.15 -> 2.16 and half B 1.98 -> 1.99 (neutral: no cluster crash in dev).
+  - Official harness, full window: Sharpe 1.644 -> 1.979, DD -24.10% -> -19.54%, CAGR 36.95% -> 47.18%.
+  - Accepted; Task 2 frozen. Caveat: in the full-window grids the chosen cell is now near the top (neighbours
+    1.42 to 2.01, most below 1.9), so the margin over the 1.9 bar is not robust to parameter changes.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

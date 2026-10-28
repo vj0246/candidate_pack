@@ -6,4 +6,24 @@ on why we think each failed. Unless stated otherwise, Task 1 numbers are on the 
 
 ## Task 1
 
+Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x costs, max drawdown, round trips a year.
+
+1. **Pure overnight harvest (long every night, flat by the 09:30 open).** 0.27 / -4.94 / -3.48 / -0.73,
+   DD -34.6%. The gap (+15 bp) is real, but the 09:15 bar gives back 7 bp, a daily round trip costs 5 bp, and carry
+   costs 1.9 bp. Capturing the gap without the first bar needs an exit exactly at the 09:15 auction print; any delay
+   destroys it. Unconditional nights are not worth trading; only uptrend nights are (kept, see task1.py).
+2. **Long-short trend (SMA 20/50/100 days, Donchian, EMA cross).** Best was SMA-20 long-short:
+   0.65 / 0.82 / 0.69 / 0.35, DD -19.3%, 98 trades/yr; EMA 25/100 long-short 0.81, DD -23.5%.
+   Every long-only twin was better. Shorts are held overnight and pay the gap (+15 bp a night on average), which
+   swamps the 4.7%/yr carry they receive.
+3. **Fading the opening move** (opposite of gap + first 30 min, hold to 14:45). Correlation -0.156 looked strong, but
+   quintile means were not monotone and none had |t| > 1.3: the correlation came from a few 2020 crash days.
+   Not traded.
+4. **Donchian channel breakout, long-only.** n = 100 bars looked good (1.28 / 1.12 / 1.05 / 1.12, DD -10.0%), but
+   neighbours were 0.70 (n=60), 1.27 (75), 0.83 (125), 0.49 (150): no plateau, so 1.28 is a lucky lookback.
+5. **Multi-horizon vote ensemble** (close above SMA of 1 to 32 days, long if k of 6 agree). k=4: 1.22 / 0.97 / 0.94 /
+   0.52 with 127 trades/yr. Votes flicker around thresholds; the turnover kills it at 2x costs.
+6. **"Premium alive" filter** (trade only while the trailing m-night overnight return is positive). m = 20/60/120:
+   1.71 / 2.13 / 1.52 versus 1.95 without it. No plateau; an extra parameter that fits noise.
+
 ## Task 2

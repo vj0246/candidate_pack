@@ -1,0 +1,2 @@
+harness_public.py -text
+data/** -text

@@ -14,3 +14,44 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
     half B Sharpe 1.64, CAGR 52.10%, MaxDD -24.11%.
 - Takeaway: the same rule swings by 0.44 Sharpe between two random halves of the universe. For Task 2, in-sample Sharpe
   differences below about 0.4 are within cross-sectional noise; a candidate must win on both halves and sit on a plateau.
+
+## 2026-10-28: Task 1 EDA (dev only, `research/t1_eda.py`, `research/t1_eda2.py`)
+- Integrity: 925/925 dev days have 25 bars; 1 bar with n_1min < 15. The 3-bar Muhurat day is in the holdout.
+- Return split, annualised: close-close +13.2% (vol 19.3%); overnight gap +38.7% (t 6.1); intraday open-close -25.3%
+  (t -3.0). Same sign in every dev year. The 09:15 bar alone is -7.2 bp/day (t -5.8): the opening print overshoots.
+- The gap is trend-conditional: next-night gap +18.4 bp (t 10.7) when close > 100-day mean, +7.4 bp (t 0.9) below;
+  +18.0 vs +10.2 bp for the 20-day mean.
+- Variance ratios: 15-min bars VR 1.07 to 1.29 for 2 to 25 bars (mild within-day trend; lag-1 within-day autocorrelation
+  +0.061). Daily VR 0.89 (2d), 0.84 (5d): short-horizon mean reversion. Daily sign-momentum IC only +0.02 to +0.034.
+- Intraday fade: corr(gap + first 30 min, 09:45 to 14:45) = -0.156, but quintile means are not monotone (all |t| < 1.3).
+  Outlier-driven. Rejected as a standalone edge.
+- Harness probes of pure overnight holding (dev): long 15:15 bar + night + 09:15 bar: Sharpe +0.27 (d0), -4.94 (1-bar
+  delay), -0.73 (2x cost). Exiting exactly at the 09:15 open is the only way to keep the gap, and any delay destroys it.
+- Conclusion: the overnight premium is the largest structure in the data, but harvesting it daily depends on hitting the
+  09:15 print exactly and pays 5 bp a day. Use it only as a bias (hold longs overnight in uptrends, do not hold shorts
+  overnight), not as a standalone daily trade.
+- Baselines: always long Sharpe 0.42, DD -38.3%; always short Sharpe -0.48.
+
+## 2026-10-28: Task 1 family probes (dev, `research/t1_probe.py`, `t1_probe2.py`)
+- Long-only beats long-short in every family (SMA, Donchian, EMA). Trend signals are delay-robust.
+- SMA long-only plateau over 5 to 20 days: Sharpe 0.89 to 1.32, DD -8% to -10%. Donchian has no lookback plateau.
+- P&L split of Donchian-100 long-only: overnight gaps +81% of capital, 09:15 bars -10.7%, other bars -19.4%,
+  costs -4.1%. The "trend" P&L is the overnight premium; intraday holding is a drag.
+- Sharpe standard error over 3.75 years is about 0.6, so in-sample Sharpe ranking is mostly noise. Weight
+  high-t structural effects over lookback tuning.
+
+## 2026-10-28: Task 1 trend-state decomposition and overnight design (`t1_probe3.py`, `t1_overnight*.py`)
+- Prev close above its 10-day SMA: gap +19.0 bp (t 8.5), 09:15 bar -3.0, rest of day -9.5 (t -3.5).
+  Below: gap +9.6 (t 1.7), 09:15 bar -13.9 (t -5.2), rest +7.9 (t 1.1). Same signs for 5 to 100 day SMAs and in
+  every year.
+- Trend-gated overnight (decide 14:30, exit 09:30 open): Sharpe 1.64 to 1.95 over n = 5 to 100, vs 0.64 to 1.20 for
+  continuous hold. Adding the 100-day filter: 2.08, DD -3.7%, 116 trades/yr.
+- Premium-alive filter rejected (no plateau). Best year removed (2020): Sharpe 1.95 to 1.26. Per year 0.60 / 1.99 /
+  1.12 / 3.14.
+
+## 2026-10-28: task1.py candidate (`research/t1_candidate.py`)
+- Dev: Sharpe 2.08, CAGR 17.98%, DD -3.67%, 116 trades/yr, win 61.5%, avg trade +0.11%.
+- Delay: 1.87 (1 bar), 1.50 (2 bars). 2x cost: 0.92. Strict look-ahead on 50 cuts: OK. Synthetic short and evening
+  sessions handled.
+- 3x3 n_fast x n_slow: 1.57 to 2.30, DD -2.8% to -5.0%. t_in 14:45 breaks under a 2-bar delay, as designed.
+- Weak spots: 2017 earned 4.7% (below cash); about 116 round trips a year makes 2x costs the binding stress.

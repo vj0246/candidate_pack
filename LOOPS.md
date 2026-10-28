@@ -156,3 +156,38 @@ Among tested Task 2 versions that clear the 1.9 full-window bar, pick the best o
   both stated in the report. Task 1 unchanged.
 - report.pdf regenerated (3 pages) with a new section 3 (out-of-sample robustness) and a full disclosure of
   post-holdout changes.
+
+## Loop 5 (2026-10-28): new approaches, with reviewer agents running in parallel
+Agents launched (read-only): look-ahead audits of task1.py and task2.py; skeptic reviews of the Task 1 and
+Task 2 results and of the loop selection process.
+
+- T1-L5a daytime leg (does 09:30 -> 11:30 predict 11:30 -> 14:45?). EDA (`loop5_t1_eda.py`): corr +0.144 but rank
+  corr +0.077, by year -0.02 to +0.27; trading the morning sign loses -2.40 bp/day after costs (t -1.42); |morning| >
+  0.3% / 0.5%: +0.9 / +1.9 bp (t < 0.3). REJECTED at EDA. Afternoons in uptrends drift down (-3.3 bp, t -1.9),
+  consistent with the overnight design.
+- T2-L5a residual vs top-3 principal components instead of the market only (no new param). vs L1c: halves_median
+  -0.037, offset_mean -0.006, neigh_mean +0.050; worst DD halves -18.7% -> -15.9%, neighbours -19.9% -> -16.0%;
+  early -0.05; full window 1.935 -> 2.07. NOT ADOPTED (a tie on the primary proxies); noted as the strongest
+  drawdown improver.
+- T2-L5b monthly rebalance (scored 2.02 on the full window after the fact). halves_median -0.49, offset_mean -0.29
+  (offset_min 1.42). REJECTED: the 2.02 was calendar luck.
+
+| Task 2 | sharpe | halves_med | halves_min | offset_mean | offset_min | neigh_mean | neigh_min | h1 | h2 | cost2x | early | max_dd | halves_worst_dd | neigh_worst_dd | trades/yr |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L1c (current) | 1.93 | 1.92 | 1.20 | 2.05 | 1.93 | 1.92 | 1.79 | 1.74 | 2.29 | 1.79 | 1.73 | -16.4% | -18.7% | -19.9% | 95 |
+| L5a PCA-3 residual | 2.07 | 1.89 | 1.24 | 2.05 | 1.92 | 1.97 | 1.74 | 1.76 | 2.61 | 1.91 | 1.68 | -13.6% | -15.9% | -16.0% | 102 |
+| L5b monthly | 2.02 | 1.43 | 1.15 | 1.76 | 1.42 | 1.92 | 1.73 | 1.60 | 2.75 | 1.89 | 1.68 | -17.0% | -18.1% | -19.8% | 75 |
+- T2-L5c daily evaluation with the rank buffer (natural tranching; Hoffstein, Faber and Braun on rebalance timing
+  luck: often > 100 bp/yr; fix = rebalance "a little but frequently"). New value of the existing `rebalance` param.
+  - On L1c: halves_median +0.125, offset_mean -0.070, neigh_mean -0.002, worse DDs. REJECTED.
+  - On L5a (PCA-3 residual + daily): halves_median +0.120, offset_mean +0.190, neigh_mean +0.153, halves_worst_dd
+    -16.4% (better), neigh_worst_dd -18.5% (better), early 1.73 -> 2.10, cost2x 2.06. PASSES the rule.
+  - Official harness: Sharpe 2.241, DD -15.28%, CAGR 43.61%, 285 trades, 81 s with agents loading the CPU.
+    Years 2022 +14.6%, 2023 +65.6%, 2024 H1 +22.2%.
+  - Concerns: gain concentrated after Sep 2023 (h1 1.77 vs 1.74; h2 3.06 vs 2.29); weakest neighbour 1.54; about
+    123 trades/yr. PENDING: random-selection null and the reviewer agents' findings before swapping task2.py.
+
+| Task 2 | sharpe | halves_med | halves_min | offset_mean | offset_min | neigh_mean | neigh_min | h1 | h2 | cost2x | early | max_dd | halves_worst_dd | neigh_worst_dd | trades/yr |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L5 daily (on L1c) | 1.98 | 2.05 | 1.37 | 1.98 | 1.98 | 1.92 | 1.71 | 1.96 | 2.04 | 1.82 | 1.92 | -19.3% | -21.5% | -24.4% | 115 |
+| L5 PCA-3 + daily | 2.24 | 2.04 | 1.18 | 2.24 | 2.24 | 2.08 | 1.54 | 1.77 | 3.06 | 2.06 | 2.10 | -15.3% | -16.4% | -18.5% | 125 |

@@ -1,2 +1,6 @@
 harness_public.py -text
 data/** -text
+*.pdf binary
+*.png binary
+*.zip binary
+*.pkl binary

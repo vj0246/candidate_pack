@@ -311,3 +311,15 @@ L6blend = average of raw and PCA-3 residual percentile ranks on L6 infrastructur
   - Fair null: +0.41 full; by period +0.80 / +0.03 / +0.21 (positive in all three).
   - Bootstrap 90% [0.88, 3.51]; 2x cost 1.95; 13 of 18 grid cells >= 1.9; liquid-at-start 1.82; best year
     removed 1.21.
+
+## Loop 6 (2026-10-28): tranching and simplification, judged by Rule v2
+Rule v2 adoption carries rule v1's +0.05 materiality threshold (a change must raise the worst-period skill by
+>= 0.05); otherwise the incumbent stays.
+- T2-L6a tranched entries (at most n_pos // 3 = 5 new buys a day; no new param), prompted by the skeptic's finding
+  that one entry day made 26% of L1c's P&L. Fair null: full +0.37; periods +0.78 / +0.04 / +0.19 (worst +0.04 vs
+  +0.03). Scorecard: full 2.06, halves 1.85 (worst 1.39), neighbours 1.95, cost2x 1.89, worst DDs -18.7% / -19.5%.
+  NOT ADOPTED: +0.01 on the worst period is noise; slightly lower drawdowns at a small Sharpe cost.
+- T2-L6b drop volatility sizing (simplification; reviewers called it decorative). Fair null: full +0.42; periods
+  +0.81 / -0.04 / +0.27 (worst -0.04 vs +0.03). REJECTED: the sizing protects the weakest period (Jan-Sep 2023).
+- Submitted task2.py scorecard (for the record) printed above in the session; see
+  research/out/scorecard_t2_final.json.

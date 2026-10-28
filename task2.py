@@ -1,27 +1,35 @@
 """
-Task 2: residual momentum with a breadth regime switch, volatility-managed sizing and trailing stops
-(long-only, daily bars).
+Task 2: blended raw + residual momentum with a breadth regime switch, daily evaluation, volatility-managed sizing
+and trailing stops (long-only, daily bars).
 
 Idea
   Stocks that have outperformed over the last 3 to 9 months tend to keep outperforming for a while (momentum:
-  information diffuses slowly, investors under-react, institutional buying builds up over months). We rank on
-  RESIDUAL momentum, the part of a stock's return not explained by its exposure to the market (Blitz, Huij and
-  Martens 2011): it keeps most of the momentum premium but takes less market and cluster risk, so it crashes less.
+  information diffuses slowly, investors under-react, institutional buying builds up over months). Two versions of
+  the signal fail at different times. Raw momentum rides broad leadership but crashes when a crowded cluster of
+  winners sells off together; residual momentum (the part of a stock's return not explained by common factors;
+  Blitz, Huij and Martens 2011) avoids those cluster crashes but lags rallies led by high-beta names. Against a fair
+  random-pick benchmark on our data, each version added skill in two of three periods, in different periods, so we
+  rank on the average of the two.
   Momentum's known weakness is a broad sell-off, when yesterday's winners fall hardest, so
     - we hold nothing while the broad market (an equal-weight index of the whole universe) is below its average,
-    - new positions are sized down when the momentum basket itself is unusually volatile (Barroso and Santa-Clara
-      2015: momentum risk is predictable from its own recent volatility), and
-    - every position carries a trailing stop.
+    - new positions are sized down when the momentum basket is unusually volatile (Barroso and Santa-Clara 2015),
+    - every position carries a trailing stop, and
+    - the book is re-evaluated every day with a rank buffer, so results do not hinge on which weekday we trade.
   Cash earns nothing here, but Sharpe is measured against zero, so sitting out a falling market costs no Sharpe.
 
 Rules, evaluated after each close (orders fill the next trading day)
   1. Regime: build an equal-weight index from the universe's daily returns (clipped at +-20%). If it is below its
-     `regime_days` simple average, sell everything at the next open and buy nothing.
-  2. On the first trading day of each week (or month), score eligible stocks. Eligible = 60-day median traded value
-     >= Rs 10 crore, full history for the horizons, positive raw return over the shortest horizon, and no single-day
-     move above 35% inside the lookback (only a corporate action or bad data can do that: NSE price bands are at
-     most 20%). Score = mean percentile rank, over the horizons, of the residual return (daily return minus beta x
-     equal-weight market return, beta estimated over the longest horizon) divided by its volatility.
+     `regime_days` simple average (or its average over the history available, if shorter but at least a month),
+     sell everything at the next open and buy nothing.
+  2. Score eligible stocks. Eligible = 60-day median traded value >= Rs 10 crore, full history for the horizons,
+     positive return over the shortest horizon, and no single-day move above 35% inside the lookback (only a
+     corporate action or bad data can do that: NSE price bands are at most 20%). Returns use the last traded price,
+     so a missing day can neither hide such a jump nor void a lookback anchor.
+     Score = average of two percentile ranks, each averaged over the horizons:
+       raw momentum       = return over the horizon,
+       residual momentum  = sum of daily residual returns over the horizon / their volatility, where residuals
+                            strip out the top 3 statistical factors (principal components) of the eligible names'
+                            daily returns over the longest horizon.
   3. Sell holdings ranked worse than `hold_rank` (or no longer eligible). Buy the best-ranked names inside the top
      `n_pos` that we do not hold, until `n_pos` positions are open. A new buy must trade within `trail_stop` of its
      high over the shortest horizon: we never buy a name our own trailing stop would treat as broken.
@@ -42,19 +50,22 @@ PARAMS = {
     'hold_rank': 30,                # keep a holding while its rank is within this many
     'regime_days': 100,             # SMA length for the equal-weight universe regime filter
     'trail_stop': 0.15,             # trailing stop below the highest close since entry
-    'rebalance': 'weekly',          # 'weekly' or 'monthly'
+    'rebalance': 'daily',           # 'daily', 'weekly' or 'monthly'
 }
 
 LIQ_MIN = 1e8           # Rs 10 crore median traded value: the README's liquidity definition (not tuned)
 MAX_DAY_MOVE = 0.35     # above NSE's 20% band, so a corporate-action or data artifact (not tuned)
 VOL_DAYS = 126          # basket volatility window, 6 months as in Barroso and Santa-Clara (not tuned)
 TAIL = 260              # rows of history used: longest horizon + margin
+MIN_REGIME_DAYS = 21    # with short history the regime uses what exists, but at least one month (not tuned)
 
 
 def _is_rebalance_day(idx, freq):
     if len(idx) < 2:
         return False
     prev, today = idx[-2], idx[-1]
+    if freq == 'daily':
+        return True
     if freq == 'monthly':
         return today.month != prev.month
     return today.weekday() < prev.weekday() or (today - prev).days >= 7
@@ -63,33 +74,38 @@ def _is_rebalance_day(idx, freq):
 def _risk_on(close, days):
     """Equal-weight universe index above its `days`-day simple average. False until enough history exists."""
     r = close.iloc[-days - 1:].pct_change(fill_method=None).iloc[1:]
-    if len(r) < days:
+    if len(r) < MIN_REGIME_DAYS:
         return False
     index = (1 + r.clip(-0.2, 0.2).mean(axis=1).fillna(0.0)).cumprod()
     return bool(index.iloc[-1] > index.mean())
 
 
 def _scores(close, volume, horizons):
-    """Mean percentile rank of volatility-scaled residual returns among eligible stocks (higher = stronger)."""
+    """Average of raw and residual momentum percentile ranks among eligible stocks (higher = stronger)."""
     hs = [h for h in horizons if len(close) > h]
     if not hs:
         return pd.Series(dtype=float)
-    last = close.iloc[-1]
     traded = close.iloc[-60:] * volume.iloc[-60:]
     liquid = (traded.median() >= LIQ_MIN) & (traded.count() >= 40)
-    window = close.iloc[-max(hs) - 1:].pct_change(fill_method=None).iloc[1:]
+    px = close.ffill()                 # last traded price: a missing day can neither hide a jump nor void an anchor
+    last = px.iloc[-1]
+    window = px.iloc[-max(hs) - 1:].pct_change(fill_method=None).iloc[1:]
     clean = window.abs().max() <= MAX_DAY_MOVE
-    rets = pd.concat([last / close.iloc[-1 - h] - 1 for h in hs], axis=1)
+    rets = pd.concat([last / px.iloc[-1 - h] - 1 for h in hs], axis=1)
     ok = liquid & clean & rets.notna().all(axis=1) & (rets.iloc[:, 0] > 0)
 
-    r = window[rets.index[ok]].fillna(0.0)
-    mkt = window.clip(-0.2, 0.2).mean(axis=1)
-    m = mkt - mkt.mean()
-    beta = r.mul(m, axis=0).sum() / (m ** 2).sum()
-    resid = r - np.outer(mkt.to_numpy(), beta.to_numpy())
+    r = window[rets.index[ok]].fillna(0.0).clip(-0.2, 0.2)
+    if r.shape[1] < 10:
+        return pd.Series(dtype=float)
+    # residual returns: strip the top 3 statistical factors (principal components of eligible names' returns)
+    R = r.to_numpy(); X = R - R.mean(axis=0)
+    W = np.linalg.svd(X, full_matrices=False)[2][:3].T            # N x 3 loadings
+    F = R @ W; Fd = F - F.mean(axis=0)
+    B = np.linalg.lstsq(Fd, X, rcond=None)[0]                     # 3 x N exposures
+    resid = pd.DataFrame(R - F @ B, index=r.index, columns=r.columns)
     sd = resid.std().replace(0.0, np.nan)
     score = pd.concat([resid.iloc[-h:].sum() / (sd * np.sqrt(h)) for h in hs], axis=1)
-    return score.rank(pct=True).mean(axis=1)
+    return (score.rank(pct=True).mean(axis=1) + rets[ok].rank(pct=True).mean(axis=1)) / 2
 
 
 def _basket_vol_scale(close, top, state):
@@ -127,6 +143,6 @@ def orders(date, hist, portfolio, params, state):
 
     for s, p in held.items():
         if s not in sells:
-            peak = close[s].loc[p['entry_date']:].max()
+            peak = hist['close'][s].loc[p['entry_date']:].max()
             out.append({'symbol': s, 'side': 'sell', 'type': 'stop', 'trigger': float(peak * (1 - params['trail_stop']))})
     return out

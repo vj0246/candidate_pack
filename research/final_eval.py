@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -27,6 +28,34 @@ def sharpe(d):
 
 def slim(s):
     return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in s.items()}
+
+
+_D2 = None
+
+
+def _t2_variant(args):
+    """Parallel worker: task2.py with parameter overrides, an optional symbol subset and a cost multiplier."""
+    global _D2
+    key, over, cols, cm = args
+    if _D2 is None:
+        _D2 = C.t2_data('full')
+    D = _D2 if cols is None else {k: (x if k == 'nifty' else x[cols]) for k, x in _D2.items()}
+    T2 = load('task2')
+    return key, slim(C.t2_run(T2, dict(T2.PARAMS, **over), 'full', D=D, cost_mult=cm)[0])
+
+
+def ew_regime_baseline(D, regime_days):
+    """Reference only (needs ~300 names, not implementable under the 15-name cap): equal-weight all names liquid at
+    t-2, held only while the equal-weight regime was on at t-2; 0.2% per side when switching the whole book."""
+    T2 = load('task2'); c, v = D['close'], D['volume']
+    r = c.pct_change(fill_method=None).clip(-0.2, 0.2)
+    liq = ((c * v).rolling(60, min_periods=40).median() >= 1e8)
+    ew = r.where(liq.shift(2)).mean(axis=1)
+    on = pd.Series([T2._risk_on(c.iloc[:k + 1].iloc[-260:], regime_days) for k in range(len(c))], index=c.index).astype(float)
+    pos = on.shift(2).fillna(0.0)
+    d = (pos * ew - pos.diff().abs().fillna(0.0) * 0.002).loc['2022-03-01':]
+    eq = (1 + d).cumprod()
+    return {'sharpe': sharpe(d), 'cagr': float(eq.iloc[-1] ** (252 / len(d)) - 1), 'max_dd': float((eq / eq.cummax() - 1).min())}
 
 
 def task1():
@@ -73,7 +102,6 @@ def task2():
            'trades_per_yr': s['trades'] / s['years']}
     out['holdout'] = slim(C.H.task2_stats(res, start=pd.Timestamp(C.T2_DEV_END) + pd.Timedelta(days=1))[0])
     out['dev_window_all_names'] = slim(C.H.task2_stats(res, end=pd.Timestamp(C.T2_DEV_END))[0])
-    out['stress'] = {nm: slim(C.t2_run(T2, P, 'full', D=D, cost_mult=cm)[0]) for nm, cm in (('cost2x', 2.0), ('cost0', 0.0))}
     eq = res['eq']; d = eq.pct_change().dropna()
     yr = d.groupby(d.index.year).apply(lambda x: (1 + x).prod() - 1); best = int(yr.idxmax())
     out['best_year'] = best; out['sharpe_without_best_year'] = sharpe(d[d.index.year != best])
@@ -87,29 +115,23 @@ def task2():
     out['win_rate'] = float((T.ret > 0).mean())
     arte = {'SPLPETRO', 'NMDC', 'ZEEL', 'ABFRL', 'STAR', 'INDIAGLYCO', 'ALLCARGO'}
     out['artifact_trades'] = T[T.symbol.isin(arte)][['symbol', 'entry_date', 'exit_date', 'ret']].astype(str).to_dict('records')
-    grid = {}
-    for n in (10, 12, 15):
-        for st in (0.12, 0.15, 0.20):
-            g = C.t2_run(T2, dict(P, n_pos=n, trail_stop=st), 'full', D=D)[0]
-            grid['%d_%.2f' % (n, st)] = [round(g['sharpe'], 2), round(g['max_dd'], 4), round(g['cagr'], 4)]
-    out['grid_npos_stop'] = grid
-    grid = {}
-    for rd in (50, 100, 150):
-        for hr in (20, 30, 45):
-            g = C.t2_run(T2, dict(P, regime_days=rd, hold_rank=hr), 'full', D=D)[0]
-            grid['%d_%d' % (rd, hr)] = [round(g['sharpe'], 2), round(g['max_dd'], 4), round(g['cagr'], 4)]
-    out['grid_regime_hold'] = grid
-    hz = {}
-    for h in ((63,), (126,), (189,), (63, 126, 189)):
-        g = C.t2_run(T2, dict(P, horizons=h), 'full', D=D)[0]
-        hz['_'.join(map(str, h))] = [round(g['sharpe'], 2), round(g['max_dd'], 4), round(g['cagr'], 4)]
-    out['horizons'] = hz
-    g = C.t2_run(T2, dict(P, rebalance='monthly'), 'full', D=D)[0]
-    out['monthly_rebalance'] = [round(g['sharpe'], 2), round(g['max_dd'], 4), round(g['cagr'], 4)]
     c, v = D['close'], D['volume']; i = c.index.searchsorted(pd.Timestamp('2022-03-01')) - 1
-    tv = (c * v).iloc[i - 59:i + 1]; early = tv.columns[(tv.median() >= 1e8) & (tv.count() >= 40)]
-    se = C.t2_run(T2, P, 'full', D={k: (x if k == 'nifty' else x[early]) for k, x in D.items()})[0]
-    out['survivorship_liquid_at_start'] = {'names': int(len(early)), 'of': int(c.shape[1]), **slim(se)}
+    tv = (c * v).iloc[i - 59:i + 1]; early = list(tv.columns[(tv.median() >= 1e8) & (tv.count() >= 40)])
+    jobs = [('cost2x', {}, None, 2.0), ('cost0', {}, None, 0.0), ('monthly', {'rebalance': 'monthly'}, None, 1.0),
+            ('early', {}, early, 1.0)]
+    jobs += [('g1_%d_%.2f' % (n, st), {'n_pos': n, 'trail_stop': st}, None, 1.0) for n in (10, 12, 15) for st in (0.12, 0.15, 0.20)]
+    jobs += [('g2_%d_%d' % (rd, hr), {'regime_days': rd, 'hold_rank': hr}, None, 1.0) for rd in (50, 100, 150) for hr in (20, 30, 45)]
+    jobs += [('hz_' + '_'.join(map(str, h)), {'horizons': h}, None, 1.0) for h in ((63,), (126,), (189,), (63, 126, 189))]
+    with ProcessPoolExecutor(10) as ex:
+        R = dict(ex.map(_t2_variant, jobs))
+    out['stress'] = {'cost2x': R['cost2x'], 'cost0': R['cost0']}
+    tri = lambda g: [round(g['sharpe'], 2), round(g['max_dd'], 4), round(g['cagr'], 4)]
+    out['grid_npos_stop'] = {k[3:]: tri(g) for k, g in R.items() if k.startswith('g1_')}
+    out['grid_regime_hold'] = {k[3:]: tri(g) for k, g in R.items() if k.startswith('g2_')}
+    out['horizons'] = {k[3:]: tri(g) for k, g in R.items() if k.startswith('hz_')}
+    out['monthly_rebalance'] = tri(R['monthly'])
+    out['survivorship_liquid_at_start'] = {'names': int(len(early)), 'of': int(c.shape[1]), **R['early']}
+    out['ew_liquid_regime_baseline'] = ew_regime_baseline(D, P['regime_days'])
     eq.to_csv(os.path.join(OUT, 't2_equity.csv'))
     n = D['nifty']['close'].loc[eq.index[0]:eq.index[-1]]; (n / n.iloc[0]).to_csv(os.path.join(OUT, 't2_nifty.csv'))
     nr = n.pct_change().dropna(); out['nifty'] = {'total': float(n.iloc[-1] / n.iloc[0] - 1), 'sharpe': sharpe(nr),

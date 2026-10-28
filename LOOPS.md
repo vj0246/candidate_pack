@@ -237,3 +237,61 @@ Task 2 results and of the loop selection process.
   file.
 - research/common.py strict_lookahead now compares the whole position prefix (audit finding: last-value checks miss
   leaks in thresholded signals).
+
+### Task 2 skeptic review (loop 5) and corrections
+Verdict WEAKENED. The 1.935 reproduces exactly; no look-ahead or accounting bug. But:
+- **My random-selection nulls were invalid** (loop 4 for L0/L2, final_verify for L1c, loop 5 for L6): random ranks
+  redrawn weekly churn about 85% of the book (~500 trades/yr vs 93), about 11 CAGR points of pure cost.
+  WITHDRAWN: "random picks median 0.86, beaten 24/24, selection adds about +1.0" and "+1.25" for L6.
+  - Fair null (persistent random ranks, same pool/regime/stops/sizing/costs): median 1.65 for L1c, so selection adds
+    about +0.28 Sharpe (p about 0.2).
+  - Rank IC of the residual score about 0 (20-day +0.004); raw momentum +0.029 (t 1.1). The edge is a right tail of
+    a few names.
+- Return is mostly universe beta in one bull episode:
+  - Apr 2023 to Jun 2024 = 94% of P&L; before it Sharpe 0.45; ex-2023 1.07.
+  - Equal-weight all liquid names + the same regime (not implementable under the 15-name cap) = Sharpe 2.15,
+    DD -9.9%.
+  - Least-liquid quintile Sharpe 2.66: a small and mid-cap tilt.
+- Concentration: top 5 names 51% of P&L; blacklisting the top 5 winners gives 1.29. One entry day (2023-04-18,
+  15 buys) made 26% of P&L.
+- Survivorship haircut about -0.2 to -0.6 (ghost-loss stress: 2% of trades at -35% gives 1.66).
+- Proxies are not independent: daily-return correlation with base is 0.82 to 0.88 (half-universes) and 0.94 to 0.95
+  (offsets). They test name and timing noise, never the period. **This is a blind spot in the acceptance rule.**
+- Post-holdout drift: original design dev 2.13 / holdout 1.00; L1c dev 1.74 / holdout 2.29. Holdout-fit cannot be
+  told apart from a real gain.
+- Regime filter and stops are drawdown insurance (regime about +0.1 Sharpe; stops cost 0.17 Sharpe and cut DD from
+  -21% to -16%); vol scaling is decorative (+0.03).
+- Expectation on fresh data: about 1.0 to 1.4 (agent judgement).
+- Its advice: fair null + EW-plus-regime baseline in the report; a liquidity floor of 20-30 cr a priori; cap new buys
+  per day (tranche entries); do not prefer residual over raw on current evidence; do not swap in L6 on a full-window
+  gain.
+
+Response: L6 swap ON HOLD. New test `research/fairnull.py`: each candidate vs its own fair null (24 persistent-rank
+seeds), split into 3 periods (Mar-Dec 2022, Jan-Sep 2023, Oct 2023-Jun 2024), for L0, L1c, L6 and L6raw (L6
+infrastructure with a raw momentum score) to separate infrastructure from score.
+
+### Fair-null results (`research/fairnull.py`, 24 persistent-rank seeds each)
+| Candidate | full: actual / null / increment | Mar-Dec 2022 inc | Jan-Sep 2023 inc | Oct 2023-Jun 2024 inc | worst period |
+|---|---|---|---|---|---|
+| L0 raw, weekly | 1.98 / 1.67 / +0.30 | +0.77 | +0.14 | -0.27 | -0.27 |
+| L1c residual, weekly (current) | 1.93 / 1.68 / +0.25 | +0.21 | -0.12 | +0.40 | -0.12 |
+| L6 PCA-3 residual, daily | 2.27 / 1.71 / +0.56 | +0.68 | -0.36 | +1.12 | -0.36 |
+| L6raw raw, daily | 2.10 / 1.71 / +0.39 | +0.88 | +0.62 | -0.26 | -0.26 |
+
+Raw and residual momentum add skill in different periods; daily infrastructure helps the raw score too.
+
+**Rule v2 (adopted 2026-10-28 in response to the independent review, before testing L6blend; applied to all
+candidates):** among candidates with full-window Sharpe >= 1.9 and DD better than -25%, choose the highest
+worst-period increment over its own fair null (3 periods); break ties by mean increment. Pre-registered candidate:
+L6blend = average of raw and PCA-3 residual percentile ranks on L6 infrastructure (no new parameter).
+
+### Loop 5 decision (rule v2)
+- L6blend fair null: full 2.12 vs null 1.71 (+0.41); periods +0.80 / -0.02 / +0.25; worst -0.02, the best of all
+  candidates (L1c -0.12, L6raw -0.26, L0 -0.27, L6 -0.36). Scorecard: halves median 1.86 (worst 1.45), neighbours
+  2.03 (worst 1.80), halves 2.05 / 2.29, cost2x 1.95, early 1.81, worst DD -21.5%.
+- ADOPTED as task2.py (clean rewrite identical to the scored file). Official harness: Sharpe 2.119, DD -16.31%,
+  CAGR 48.03%, 298 trades, 45 s. 13 of 18 grid cells >= 1.9. Bootstrap 90% [0.87, 3.54].
+- Reference (not implementable): equal-weight all liquid names + same regime: Sharpe 2.14, CAGR 34.3%, DD -10.0%.
+- report.pdf rewritten: invalid null claims removed; fair-null table by period; rule v2; EW reference; Task 1
+  honesty (2020 H2 = 64% of P&L, expectation about 0.9, wf_oos is a proxy).
+- PENDING: look-ahead audit of the new task2.py by a reviewer agent (launched, not yet reported).

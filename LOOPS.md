@@ -112,3 +112,25 @@ Task 1: no change attempted this loop (no principled fix for its cost sensitivit
 | L3a blend | 1.88 | 1.80 | 1.50 | 2.03 | 1.88 | 1.89 | 1.74 | 1.78 | 2.08 | 1.75 | 1.69 | -17.2% | -18.9% | -20.5% | 101 |
 
 Status after Loop 3: task1.py unchanged since L0; task2.py = L2.
+
+## Loop 4 (2026-10-28): verification (`research/loop4_verify.py`)
+- Random-selection null for Task 2: same regime, stops, liquidity filter and sizing, stocks picked at random
+  (24 seeds each).
+  - L2, random from all liquid names: Sharpe median 0.75 (5% to 95%: 0.31 to 1.08), DD -14.7%, CAGR 9.6%.
+  - L2, random from positive-63-day names: median 0.84 (0.32 to 1.56).
+  - L0, the same two nulls: 0.85 (0.38 to 1.20) and 0.87 (0.22 to 1.81).
+  - The actual strategies (1.89, 1.98) beat 24/24 seeds in every null. The momentum ranking adds about +1.0 Sharpe
+    beyond what timing and a survivorship-flattered universe give for free.
+- 20-day block bootstrap, 90% intervals: Task 1 1.73 [0.83, 2.61]; Task 2 L2 1.89 [0.73, 3.23]; Task 2 L0 1.98
+  [0.71, 3.35]. P(Sharpe > 0) >= 0.996 for all. The edges are real but the true Sharpe is uncertain by about +-1, so
+  in-sample gaps under about 0.3 are not evidence.
+
+## Summary after 4 loops
+| | Before loops | After loops |
+|---|---|---|
+| Task 1 | task1.py L0 | unchanged (3 ideas tested, all failed the OOS proxies) |
+| Task 2 | L0: full 1.98, halves median 1.64, offsets 1.82, neighbourhood 1.87, survivorship 1.52, worst DD -24.2% | L2: full 1.895, halves median 2.01, offsets 2.11, neighbourhood 1.95, survivorship 1.88, worst DD -20.0% |
+
+Open decision for the user: L2 (better on every OOS proxy, full-window Sharpe 1.895 just under the 1.9 bar) vs
+L0 (full-window 1.98) vs L3a (most consistent: worst half-universe 1.50; median metrics lower). report.pdf to be
+regenerated after the choice.

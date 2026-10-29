@@ -389,3 +389,12 @@ All figures after costs unless labelled gross.
     period.
 - Final state: task1.py 2.356 / -4.14% (bootstrap 90% [1.41, 3.26]); task2.py 2.117 / -16.31% ([0.88, 3.51]).
   Rule book 42/42 PASS.
+
+## Loop 9 (2026-10-29): regime hysteresis (`research/variants/t2_L9a_hyst.py`)
+- Idea (research agent, loop 8): after a risk-off, re-enter only once the regime's own 100-day average has turned
+  up, to avoid whipsaw re-entries. Zero new parameters.
+- Official: Sharpe 2.121 vs 2.117, DD -16.31% (same), 298 vs 299 trades. Below the +0.05 materiality threshold, so
+  REJECTED without the full battery: extra code for noise. With only 3 risk-off events in sample, re-entry timing
+  cannot be measured.
+- Partial de-risking was not re-run: it is the soft regime already rejected (failed_ideas T2 #4).
+- Conclusion: the cost-aware levers are exhausted for this sample. Submitted files unchanged.

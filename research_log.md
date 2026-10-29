@@ -130,3 +130,7 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
 - Task 1 adopts the up-day condition: official Sharpe 2.356, DD -4.14%; random-night null and sibling checks pass.
 - Task 2 month skip adopted then reverted (rule v3): it traded robustness for a noise-level gain.
 
+
+## 2026-10-29: loop 9 (regime hysteresis)
+- Re-entering only after the regime average turns up changed one trade (Sharpe 2.121 vs 2.117). Rejected as
+  immaterial; the submitted files are unchanged.

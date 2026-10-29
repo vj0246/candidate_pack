@@ -92,3 +92,6 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
     drawdown across half-universes and neighbouring settings deepened to -23% / -25%, close to the -25% bar, and its
     skill over the fair random benchmark turned negative in Jan-Sep 2023 (-0.12). The stop is drawdown insurance.
 
+18. **Regime hysteresis** (loop 9: after a risk-off, re-enter only once the regime's 100-day average is rising).
+    Full-window Sharpe 2.121 vs 2.117, same drawdown, one trade fewer. With three risk-off events in the sample the
+    rule barely fires; not worth the extra code.

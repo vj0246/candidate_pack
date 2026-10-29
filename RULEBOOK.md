@@ -5,6 +5,14 @@ run with `python -m research.rulebook t1 task1.py` and `python -m research.ruleb
 tables are in `research/out/rulebook_t1.md` and `research/out/rulebook_t2.md`. A strategy is reported only when
 every box is ticked. Full profiles and stress tables: `python -m research.pipeline` -> `research/out/pipeline_report.md`.
 
+## What we are scored on (email)
+- Task 1: after-cost Sharpe (excess of 6% cash) > 1.0 AND max drawdown better than -15%, Apr 2017 to Jan 2022.
+- Task 2: after-cost Sharpe (against 0) > 1.9 AND max drawdown better than -25%, 2 Mar 2022 to 30 Jun 2024.
+- Hidden data counts more (Task 1 Feb 2022 to Oct 2026; Task 2 Jul 2024 to Oct 2026, "tougher", judged risk-adjusted),
+  plus robustness, honest reporting, code quality and the live walkthrough.
+- Every harness number is already after costs (Task 1: 0.025%/side, roll, carry; Task 2: 0.2%/side). We report only
+  after-cost figures; gross numbers appear only labelled as such in the cost analysis (research/out/costs.json).
+
 ## Rules and their checks
 
 | Rule (source) | Task 1 check | Task 2 check |
@@ -37,7 +45,7 @@ every box is ticked. Full profiles and stress tables: `python -m research.pipeli
 - [x] failed_ideas.md has at least 3 ideas with numbers (Task 1: 8, Task 2: 14).
 - [x] report.pdf is at most 3 pages and covers every item the email asks for, plus the survivorship note.
 
-## Latest automated results (2026-10-28)
+## Latest automated results (2026-10-29)
 
 ### Task 1
 21 of 21 checks pass.
@@ -56,15 +64,15 @@ every box is ticked. Full profiles and stress tables: `python -m research.pipeli
 | T4 | no look-ahead: whole position prefix identical on 249 truncations incl. first/last bar of days | PASS | mismatches: 0 |
 | T5 | no look-ahead: replacing all future bars with noise leaves past positions unchanged (6 cutoffs) | PASS | mismatches: none |
 | T6 | warm-up: flat for the first 200 bars (harness) and until all indicators exist (no position on partial indicators) | PASS | first non-zero want at bar 2596 (2017-09-01); longest SMA valid from bar 2500; harness forces bars 0-199 flat |
-| T7 | direction declared: long-only or long-short both allowed for Task 1 (email) | PASS | long bars 2432, short bars 0 -> long-only |
+| T7 | direction declared: long-only or long-short both allowed for Task 1 (email) | PASS | long bars 1256, short bars 0 -> long-only |
 | T8 | odd sessions (Saturday split, evening Muhurat, 1-bar day, missing 14:30 bar) run cleanly and leave history unchanged | PASS | 83 synthetic bars appended; values [0.0] |
 | T9 | train + hidden files concatenated by the harness loader: train positions unchanged | PASS | load_bars(train, synthetic) -> 29886 bars |
 | T10 | deterministic: two runs identical | PASS | identical |
-| T11 | runtime well under 10 minutes (email rule 3) | PASS | positions() 0.03 s on 29803 bars |
-| T12 | accounting reconciles: each harness round trip equals open(entry) -> open(exit) less 2 x 0.025% | PASS | 608 trades, max abs diff 6.7e-16 |
-| T13 | required stress result computed: 1-bar delay (email) | PASS | Sharpe 1.64, CAGR 16.1%, DD -5.9% |
-| T13 | required stress result computed: 2-bar delay (email) | PASS | Sharpe 1.22, CAGR 13.2%, DD -7.4% |
-| T13 | required stress result computed: 2x cost (email) | PASS | Sharpe 0.59, CAGR 9.5%, DD -8.6% |
+| T11 | runtime well under 10 minutes (email rule 3) | PASS | positions() 0.02 s on 29803 bars |
+| T12 | accounting reconciles: each harness round trip equals open(entry) -> open(exit) less 2 x 0.025% | PASS | 314 trades, max abs diff 6.7e-16 |
+| T13 | required stress result computed: 1-bar delay (email) | PASS | Sharpe 2.18, CAGR 15.3%, DD -3.8% |
+| T13 | required stress result computed: 2-bar delay (email) | PASS | Sharpe 1.72, CAGR 12.9%, DD -4.2% |
+| T13 | required stress result computed: 2x cost (email) | PASS | Sharpe 1.50, CAGR 12.2%, DD -4.5% |
 
 ### Task 2
 21 of 21 checks pass.
@@ -90,5 +98,5 @@ every box is ticked. Full profiles and stress tables: `python -m research.pipeli
 | U11 | short warm-up (hidden run with little history): runs without error, equity finite | PASS | starts with 1 and 31 rows of history: final equity 2.359 / 2.267 |
 | U12 | a -50% corporate-action gap in a held name is survived (no crash, finite equity) | PASS | final equity 2.349 vs 2.491 without the gap |
 | U13 | result does not depend on the column (ticker) order | PASS | max equity diff 0.0e+00 |
-| U14 | runtime well under 10 minutes, also for a hidden file about 2x longer (email rule 3) | PASS | backtest 66 s (run in parallel with 8 others) |
+| U14 | runtime well under 10 minutes, also for a hidden file about 2x longer (email rule 3) | PASS | backtest 208 s (run in parallel with 8 others) |
 | U15 | stress result computed: 2x costs | PASS | Sharpe 1.95, CAGR 43.6%, DD -16.9% |

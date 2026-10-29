@@ -105,7 +105,7 @@ def main(name):
                    'acceptance rules written down in advance, and had independent reviewer agents audit every file for '
                    'look-ahead and stress-test every result. One review showed that our own random-pick benchmark was invalid '
                    '(it churned the book) and that our robustness checks never tested the time period; we replaced both '
-                   '(section 3). Task 1 survived all of this unchanged. Everything after the unlock used the full training '
+                   '(section 3). Task 1 changed once (the up-day condition, section 1). Everything after the unlock used the full training '
                    'window, so only your hidden data is clean evidence.'))
 
     # ---------------------------------------------------------------- task 1
@@ -139,7 +139,7 @@ def main(name):
                  ['2x costs', '%.2f' % st['cost2x']['sharpe'], pct(st['cost2x']['cagr']), pct(st['cost2x']['max_dd'])],
                  ['Zero costs', '%.2f' % st['cost0']['sharpe'], pct(st['cost0']['cagr']), pct(st['cost0']['max_dd'])],
                  ['Development 2017-2020', '%.2f' % T1['dev']['sharpe'], pct(T1['dev']['cagr']), pct(T1['dev']['max_dd'])],
-                 ['Locked holdout 2021-Jan 2022', '%.2f' % T1['holdout']['sharpe'], pct(T1['holdout']['cagr']), pct(T1['holdout']['max_dd'])],
+                 ['2021-Jan 2022 (holdout, used)', '%.2f' % T1['holdout']['sharpe'], pct(T1['holdout']['cagr']), pct(T1['holdout']['max_dd'])],
                  ['Best year (%s) removed' % T1['best_year'], '%.2f' % T1['sharpe_without_best_year'], '', ''],
                  ['Always long (benchmark)', '%.2f' % T1['buy_hold']['sharpe'], pct(T1['buy_hold']['cagr']), pct(T1['buy_hold']['max_dd'])]],
                 [3.9 * cm, 1.2 * cm, 1.3 * cm, 1.4 * cm])

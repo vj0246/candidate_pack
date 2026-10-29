@@ -365,3 +365,27 @@ Rule v2 adoption carries rule v1's +0.05 materiality threshold (a change must ra
 The measures: 1- and 2-step delays, 2x cost, best year removed, worst half-universe, worst neighbour.
 T1-L7a passes v3; T2-L7b fails it.
 
+
+## Loop 8 (2026-10-29): cost forensics and cost-aware ideas (`research/costs.py`)
+All figures after costs unless labelled gross.
+- Task 1 cost curve (bp/side: Sharpe):
+  0 (gross) 3.18 / 1 bp 2.85 / 2.5 bp (harness) 2.36 / 3.75 bp 1.93 / 5 bp 1.50 / 7.5 bp 0.61.
+  - Per night: gross +21.0 bp vs a 6.9 bp hurdle (2 sides + carry), net +14.2 bp.
+  - Every signal-strength tercile is profitable after costs (net +8.3 to +21.4 bp, t 2.0 to 4.2), so a confidence
+    threshold would cut profitable nights. The up-day condition already halved trades (2x-cost Sharpe 0.59 -> 1.50).
+- Task 2 cost curve (bp/side: Sharpe): 0 (gross) 2.28 / 10 bp 2.20 / 20 bp (harness) 2.12 / 40 bp 1.95 / 60 bp 1.79.
+  - Cost drag 4.7 CAGR points.
+  - Trades: rank-outs 152 (51%, +6.3% avg), stops 109 (36%, +4.0%), regime sell-offs 37 (12%, +0.9%, only 3
+    events).
+  - Churn: 55 trades held <= 5 days, -4.4% avg.
+- Research agent (turnover, regime whipsaw, stops, Indian costs): our 1:2 rank buffer is the Novy-Marx-Velikov
+  buy/hold spread; Indian delivery statutory costs about 0.11-0.12%/side, so 0.2% all-in is fair for liquid names.
+- Pre-registered tests (zero new parameters), judged by rule v3:
+  - T2-L8e re-entry block after a stop-out: identical results (2.117, 299 trades). REDUNDANT: the existing
+    within-15%-of-63-day-high entry check already blocks stopped names.
+  - T2-L8d no trailing stop: official 2.198, CAGR 53.6%, DD -20.0%, 213 trades (-29%); halves 2.09 (worst 1.63),
+    neighbours 2.12, cost2x 2.09; but fair-null worst period -0.12 (vs +0.03) and worst DDs -23.3% / -24.8%
+    (vs -20.0% / -21.5%). REJECTED: the stop is drawdown insurance worth keeping for a tougher, risk-judged hidden
+    period.
+- Final state: task1.py 2.356 / -4.14% (bootstrap 90% [1.41, 3.26]); task2.py 2.117 / -16.31% ([0.88, 3.51]).
+  Rule book 42/42 PASS.

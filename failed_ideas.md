@@ -88,4 +88,7 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
 16. **Skipping the most recent month** (12-1 convention; loop 7). Best worst-period skill (+0.11 vs +0.03) and a
     higher Sharpe (2.15), but more dependent on 2023 (Sharpe without it 0.94 vs 1.21), more sensitive to execution
     delay (2-day delay 1.90 vs 2.05) and 18% more turnover. Briefly adopted, then reversed under rule v3.
+17. **No trailing stop** (loop 8, to cut turnover). 29% fewer trades and a higher Sharpe (2.20), but the worst
+    drawdown across half-universes and neighbouring settings deepened to -23% / -25%, close to the -25% bar, and its
+    skill over the fair random benchmark turned negative in Jan-Sep 2023 (-0.12). The stop is drawdown insurance.
 

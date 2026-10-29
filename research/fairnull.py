@@ -28,6 +28,8 @@ CANDS = {
     'L6b': 'research/variants/t2_L6b_novol.py',
     'L7a': 'research/variants/t2_L7a_voladj.py',
     'L7b': 'research/variants/t2_L7b_skip.py',
+    'L8d': 'research/variants/t2_L8d_nostop.py',
+    'L8e': 'research/variants/t2_L8e_reblock.py',
 }
 SEEDS = 24
 _D = None

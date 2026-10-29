@@ -116,10 +116,10 @@ def main(name):
                    'is closed) and are paid for it; during the session, leveraged intraday longs must be squared off and the '
                    'opening auction overshoots (the 09:15 bar alone averaged -7.2 bp). The premium is concentrated in '
                    'uptrends: +19 bp a night when the index is above its 20-day average (t = 8.5), +10 bp below it '
-                   '(t = 1.7). A classic trend follower held long earns this, but pays it back intraday. Splitting a channel '
-                   'breakout\'s P&amp;L: overnight gaps +81% of capital, intraday bars -30%.'))
+                   '(t = 1.7). It is also larger after days that rose: buying pressure in the session tends to carry into the '
+                   'next open, while after a falling day the night pays less for the same risk.'))
     story.append(P(bold('Rule.') + ' At the first bar at or after 14:30, if the close is above both the 20-day and the 100-day '
-                   'average of completed daily closes, go long (filled at the 14:45 open). Exit on the close of the first '
+                   'average of completed daily closes and above today\'s opening level, go long (filled at the 14:45 open). Exit on the close of the first '
                    'bar at or after 09:15 next morning (filled at the 09:30 open, a continuous price rather than the auction '
                    'print). Otherwise flat, earning the 6% cash rate. Long-only: shorts would be held overnight and pay the '
                    'gap, which outweighs the 4.7% carry they receive (every long-short variant we tried was worse). '
@@ -164,17 +164,27 @@ def main(name):
                    'the nights we trade).' % (
                        f1['trades'], f1['years'], T1['trades_per_yr'], f1['turnover_per_yr'], pct(st['cost0']['cagr']), pct(f1['cagr']),
                        100 * (st['cost0']['cagr'] - f1['cagr']), T1['nights_held_per_yr'], 100 * T1['carry_drag_per_yr'], pct(f1['time_in_market']))))
-    story.append(P(bold('Honest expectation and what would break it.') + ' The P&amp;L per held night is +14.9 bp gross '
-                   '(gap +17.9, 09:15 bar -3.3, late bars +0.4) against 7.1 bp of cost, carry and roll; because we hold from '
-                   'the 14:45 open to the 09:30 open, the opening-auction print cancels out. But 2020 H2 alone produced 64%% '
-                   'of the profit: without 2020 Sharpe is %.2f, and the clean 2021 holdout scored %.2f against 2.08 in '
-                   'development (about 94 backtests were run in research, 15 to 30 of them effectively independent). We '
-                   'expect about 0.9 on new data. It breaks if (1) the overnight premium fades or does not carry over from the '
-                   'spot index to futures (a 4 bp a night capture shortfall erases the edge outside 2020); (2) costs exceed '
-                   'about 4 bp a side outside 2020 (2x costs: %.2f); (3) markets grind up calmly (2017: Sharpe %.2f); '
-                   '(4) a crash starts from an uptrend (one night can cost a full gap). The 100-day filter mostly bought '
-                   'crash protection in 2020; in 2017 and 2021 nights outside the uptrend paid as well.' % (
-                       T1['sharpe_without_best_year'], T1['holdout']['sharpe'], st['cost2x']['sharpe'], T1['yearly_sharpe']['2017'])))
+    PJ = json.load(open(os.path.join(OUT, 'pipeline.json'))); p1 = PJ['task1'][0]; p1prev = PJ['task1'][1]
+    NN = json.load(open(os.path.join(OUT, 't1_nightnull.json')))
+    story.append(P(bold('Is the up-day condition real? (disclosed)') + ' It came from a literature list (intraday return '
+                   'predicting the overnight return) and was tested after the holdout was unlocked, so the 2021 figure is not '
+                   'clean evidence. Checks: (1) keeping a random %d of the %d trend nights, 300 times, gives median Sharpe %.2f '
+                   '(95th percentile %.2f) against %.2f for the up-day nights, so the condition picks better nights rather than '
+                   'just trading less; (2) close relatives of the condition work too: close above yesterday\'s close 2.27, '
+                   'above the average of today\'s bars 2.21, above the 09:30 open (avoiding the auction print) 2.80, so it is '
+                   'not an artefact of one price; only "up in the last 30 minutes" fails (1.51), a different effect; (3) every '
+                   'year and every half-year improved on the version without it (%.2f overall, without 2020 %.2f).' % (
+                       NN['nights_kept'], NN['nights_base'], NN['all']['null_median'], NN['all']['null_p95'], NN['all']['actual'],
+                       p1prev['base']['sharpe'], p1prev['sharpe_ex_best_year'])))
+    story.append(P(bold('Honest expectation and what would break it.') + ' The profit is the overnight gap (%s of capital over '
+                   'the sample, against %s intraday while held); because we hold from the 14:45 open to the 09:30 open, the '
+                   'opening-auction print cancels out. Without 2020 the Sharpe is %.2f. About 100 backtests were run in '
+                   'research for this task, so expect clearly less on new data (our judgement: roughly 1 to 1.5). It breaks if '
+                   '(1) the overnight premium fades or does not carry over from the spot index to futures; (2) costs rise '
+                   '(2x costs: %.2f); (3) markets grind up calmly (2017: Sharpe %.2f); (4) a crash starts from an up day in an '
+                   'uptrend (one night can cost a full gap).' % (
+                       pct(p1['pnl_overnight_gap']), pct(p1['pnl_intraday']), T1['sharpe_without_best_year'], st['cost2x']['sharpe'],
+                       T1['yearly_sharpe']['2017'])))
 
     # ---------------------------------------------------------------- task 2
     story.append(P('2. Task 2: blended raw and residual momentum, breadth regime, daily evaluation, trailing stops', h2))
@@ -189,10 +199,9 @@ def main(name):
     story.append(P(bold('Rule.') + ' (1) Regime: an equal-weight index of the universe (daily returns clipped at 20%); below '
                    'its 100-day average, sell everything at the next open. (2) Each day, score eligible stocks: 60-day median '
                    'traded value at least Rs 10 crore, a positive 63-day return, no single-day move above 35% in the lookback '
-                   '(a corporate action or bad data: NSE bands are at most 20%; e.g. NMDC +85.7% on 2022-10-27). Score = '
-                   'average of two percentile ranks over 63, 126 and 189 days: raw return, and residual return after '
-                   'removing the top 3 statistical factors (principal components) of eligible names, scaled by its '
-                   'volatility. (3) Hold while ranked in the top 30; fill free slots with top-15 names trading within 15% of '
+                   '(mostly unadjusted corporate actions; e.g. NMDC +85.7% on 2022-10-27). Score = average of two percentile '
+                   'ranks over 63, 126 and 189 days: raw return, and residual return after removing the top 3 statistical '
+                   'factors (principal components) of eligible names, scaled by its volatility. (3) Hold while ranked in the top 30; fill free slots with top-15 names trading within 15% of '
                    'their 63-day high. Daily evaluation with this rank buffer removes the dependence on which weekday we '
                    'rebalance (Hoffstein, Faber and Braun on rebalance timing luck). (4) New-buy weight 1/15, scaled down when '
                    'the top-15 basket is more volatile than usual (Barroso and Santa-Clara 2015; worth only about +0.03 '
@@ -201,7 +210,9 @@ def main(name):
                    'buy-back loop in the Feb-Mar 2024 cluster sell-off; fixed by refusing to buy names more than 15% below '
                    'their 63-day high (1.98 / -19.5%). Loops then moved to residual momentum (1.94), and, after the review, '
                    'to the raw + residual blend with daily evaluation, chosen because it had the best worst-period '
-                   'increment over its fair benchmark (section 3), not the highest headline.'))
+                   'increment over its fair benchmark (section 3), not the highest headline. Skipping the last month (the '
+                   '12-1 convention) raised that increment from +0.03 to +0.11 but made the strategy more dependent on 2023 '
+                   '(without it 0.94 vs 1.21) and on execution timing (2-day delay 1.90 vs 2.05), so we kept it out.'))
     eq2 = pd.read_csv(os.path.join(OUT, 't2_equity.csv'), index_col=0, parse_dates=True).iloc[:, 0]
     nf2 = pd.read_csv(os.path.join(OUT, 't2_nifty.csv'), index_col=0, parse_dates=True).iloc[:, 0]
     img2 = chart(os.path.join(OUT, 'fig_t2.png'), [('Strategy', eq2 / eq2.iloc[0], S1), ('Nifty 50', nf2, S2)],
@@ -256,8 +267,8 @@ def main(name):
                        T2['sharpe_without_best_year'], 100 * T2['top10_share_of_trade_pnl'])))
 
     # ---------------------------------------------------------------- robustness
-    FN = json.load(open(os.path.join(OUT, 'fairnull.json'))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_L6blend.json')))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_final.json'))))
-    S1c = json.load(open(os.path.join(OUT, 'scorecard_t1_base.json'))); BT = json.load(open(os.path.join(OUT, 'final_boot.json')))
+    FN = json.load(open(os.path.join(OUT, 'fairnull.json'))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_L6blend.json')))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_final.json')))); FN.update(json.load(open(os.path.join(OUT, 'fairnull_L7a_L7b.json'))))
+    S1c = json.load(open(os.path.join(OUT, 'scorecard_t1_submitted.json'))); BT = json.load(open(os.path.join(OUT, 'final_boot.json')))
     story.append(P('3. Robustness after the holdout was spent', h2))
     story.append(P('Our first acceptance rule required gains on random half-universes, shifted rebalance days and '
                    'neighbouring parameters. A reviewer showed these move together (daily-return correlation 0.82 to 0.95 '
@@ -270,15 +281,19 @@ def main(name):
     lab = lambda a, b: '%s..%s' % (a, b)
     rows = [['Version (Sharpe minus fair random-pick median)', 'Full', 'Random', 'Skill', 'Mar-Dec 2022', 'Jan-Sep 2023', 'Oct 23-Jun 24', 'Worst']]
     for key, nm in (('L0', 'Raw momentum, weekly (after the fix)'), ('L1c', 'Residual momentum, weekly'),
-                    ('L6raw', 'Raw momentum, daily'), ('L6', 'Residual (3 factors), daily'), ('final', 'Blend, daily (submitted)')):
+                    ('L6raw', 'Raw momentum, daily'), ('L6', 'Residual (3 factors), daily'), ('L7b', 'Blend + skip last month (rejected)'), ('final', 'Blend, daily (submitted)')):
         r = FN[key]; inc = [r[lab(*q)]['increment'] for q in P3]
         rows.append([nm, '%.2f' % r['full']['actual'], '%.2f' % r['full']['null_median'], '%+.2f' % r['full']['increment']] +
                     ['%+.2f' % x for x in inc] + ['%+.2f' % min(inc)])
     story.append(table(rows, [5.2 * cm, 1.2 * cm, 1.4 * cm, 1.2 * cm, 2.1 * cm, 2.1 * cm, 2.2 * cm, 1.2 * cm]))
     story.append(P('Selection skill is real but modest: +0.25 to +0.56 Sharpe, beating 83% to 96% of random books on the full '
                    'window. ' + bold('Task 1:') + ' walk-forward Sharpe %.2f and neighbourhood mean %.2f are robustness '
-                   'checks only (the centre was chosen on 2017-2020); the clean figure is the 2021 holdout, %.2f. ' % (
-                       S1c['wf_oos'], S1c['neigh_mean'], T1['holdout']['sharpe']) +
+                   'checks only (the centre was chosen on 2017-2020). ' % (S1c['wf_oos'], S1c['neigh_mean']) +
+                   bold('Sizing (Kelly):') + ' the growth-optimal leverage mean/variance is about %.0fx (Task 1) and %.0fx (Task 2) '
+                   'in-sample and stays far above 1 even at half the Sharpe, so the 1x cap binds: Kelly says hold full size '
+                   'whenever the expected edge is positive and stand aside when it is not, which is what the trend gate and the '
+                   'regime filter do. Going flat in high-volatility nights cannot help either: on Task 1 the return per unit '
+                   'of variance is the same in calm and volatile nights. ' % (p1['kelly_multiple'], PJ['task2'][0]['kelly_multiple']) +
                    bold('Uncertainty:') + ' 20-day block-bootstrap 90%% intervals for Sharpe: %.2f to %.2f (Task 1), %.2f to '
                    '%.2f (Task 2). Both edges are positive with probability above 99%%, but differences of a few tenths '
                    'between versions are not evidence on their own. Reviewer audits (look-ahead at thousands of truncation '
@@ -292,7 +307,7 @@ def main(name):
         ['1', 'n_fast = 20 days', '5, 10, 20, 40, 50, 100', 'middle of a plateau (Sharpe 1.64 to 1.95 on development)'],
         ['1', 'n_slow = 100 days', 'none, 50, 100, 200', 'prior from the gap study (premium insignificant below the 100-day average); 50 scored higher'],
         ['1', 't_in = 14:30', '14:00, 14:30, 14:45, 15:00', 'latest time that survives a 2-bar delay'],
-        ['1', 't_out = 09:15', '09:15, 09:45, 10:15', 'first bar after the opening auction'],
+        ['1', 't_out = 09:15', '09:15, 09:45, 10:15', 'first bar after the opening auction (plus a fixed up-day condition, no parameter)'],
         ['2', 'n_pos = 15', '10, 12, 15', 'diversification; lowest drawdown'],
         ['2', 'horizons = 63/126/189', '{63}, {126}, {189}, all three', 'averaging avoids picking one lookback'],
         ['2', 'hold_rank = 30', '10, 15, 20, 30, 45', '2x n_pos buffer; 1x doubled turnover'],
@@ -301,7 +316,7 @@ def main(name):
         ['2', 'rebalance = daily', 'monthly, weekly, daily', 'daily removes weekday timing luck; monthly scores %.2f on the final model' % T2['monthly_rebalance'][0]],
     ], [0.9 * cm, 3.6 * cm, 4.6 * cm, 8.4 * cm]))
     story.append(P('Six tunable parameters per task, all in PARAMS. Untuned constants: the Rs 10 crore liquidity line (from the README) '
-                   'and the 35% artifact threshold (from NSE price bands). Task 1 never assumes 25 bars a day. Structural alternatives we '
+                   'and the 35% artifact threshold. Task 1 never assumes 25 bars a day. Structural alternatives we '
                    'tried and rejected (long-short trend, breakout entries, soft regime, volatility-adjusted scores, factor-momentum regime, inverse-volatility weights and more) are in '
                    'failed_ideas.md. Also compared rather than tuned: residual against the market only or against 3 statistical factors, the score mix '
                    '(raw, residual, blend) and volatility sizing on or off; they are listed in LOOPS.md with their numbers. Ties in the score are broken '

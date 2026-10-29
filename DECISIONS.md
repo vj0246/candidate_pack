@@ -116,6 +116,17 @@ One entry per decision: what, alternatives, evidence. Newest last.
   - Equal-weight all-liquid + regime (not implementable) scores 2.14, so most of the return is universe beta.
   - Skeptic expectation on fresh data is materially lower than in-sample.
 
+## D-013 Task 1 up-day condition; Task 2 month skip rejected; rule v3 (2026-10-29)
+- **Task 1:** go long only if, besides the two trend filters, the 14:30 close is above today's first-bar open. No new
+  parameter.
+  - Evidence: rule v1 passes with large margins; every year and half-year improves.
+  - The random-night null is beaten 100% of the time; sibling definitions work (2.21 to 2.80).
+  - Official Sharpe 2.356, DD -4.14%, 65 trades/yr; 2x cost 1.50.
+- **Task 2:** the month skip passed rule v2 by a noise-level margin but worsened delays, best-year-removed and the
+  worst-case proxies, so it was reverted. task2.py is unchanged from D-012.
+- **Rule v3:** primary criterion AND no pipeline robustness measure worse by more than 0.1.
+- **Disclosure:** both changes were tested after the holdout unlock; neither holdout is clean evidence for them.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

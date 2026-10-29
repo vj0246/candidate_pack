@@ -1,0 +1,2 @@
+t2 L7b_skip: sharpe=2.15  halves_median=1.90  halves_min=1.35  offset_mean=2.15  offset_min=2.15  neigh_mean=2.05  neigh_min=1.65  h1=2.19  h2=2.15  cost2x=1.93  early=1.92  max_dd=-15.4%  halves_worst_dd=-20.3%  neigh_worst_dd=-20.1%  cagr=46.5%  trades_yr=154.00
+(239s)

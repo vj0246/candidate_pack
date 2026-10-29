@@ -323,3 +323,45 @@ Rule v2 adoption carries rule v1's +0.05 materiality threshold (a change must ra
   +0.81 / -0.04 / +0.27 (worst -0.04 vs +0.03). REJECTED: the sizing protects the weakest period (Jan-Sep 2023).
 - Submitted task2.py scorecard (for the record) printed above in the session; see
   research/out/scorecard_t2_final.json.
+
+## Loop 7 (2026-10-29): rule book, pipeline, Kelly and the India literature
+- Built `research/rulebook.py` (21 automated checks per task covering every rule in the email, README and harness;
+  summary in RULEBOOK.md) and `research/pipeline.py` (every strategy: base, 1/2-bar or 1/2-day delay, 2x cost, time in
+  market, overnight exposure, holding, drags, year-wise, best year removed, Kelly multiple).
+- Kelly (research agent + own derivation): growth-optimal leverage f* = mean/variance is about 30x (Task 1) and 11x
+  (Task 2) in-sample, and still far above 1 at half the Sharpe, so the 1x cap binds. Kelly says full size when the
+  expected edge is positive and flat when it is not; that is what the gates and the regime do.
+  - The agent's sharper rule: a state adds Sharpe only if its mean/variance exceeds the strategy's overall
+    mean/variance. For Task 1 the vol terciles give 0.0044 / 0.0035 / 0.0040 vs 0.0040 overall, so a high-vol filter
+    cannot help. Rejected from first principles, no backtest.
+- India literature (agent; samples before the hidden windows only):
+  - NSE momentum indices use vol-adjusted 6m/12m returns.
+  - Momentum pays mainly after up markets (supports the regime filter).
+  - Indian short-term reversal supports skipping the last month.
+  - Nifty overnight evidence is thin.
+- Pre-registered tests:
+  - T2-L7a vol-adjusted raw leg: worst-period skill -0.94 (Jan-Sep 2023). REJECTED.
+  - T2-L7b skip last month (12-1): fair-null periods +0.31 / +1.06 / +0.11 (worst +0.11 vs +0.03); scorecard full
+    2.15, halves 1.90 (worst 1.35), neighbours 2.05 (worst 1.65), early 1.92. Passed rule v2 and was adopted, then
+    REVERSED. The pipeline (built before this test) showed it weaker on: best year removed 0.94 vs 1.21; 1-day delay
+    2.01 vs 2.13; 2-day delay 1.90 vs 2.05; worst half-universe 1.35 vs 1.44; worst neighbour 1.65 vs 1.87; turnover
+    20.5x vs 16.8x. Its rule-v2 gain (+0.08) is within noise.
+  - T1-L7a enter only if the 14:30 close is above today's opening level (agent idea, weaker evidence, flagged as a
+    data-mining risk). Rule v1:
+    - wf_oos 1.82 -> 2.08, neighbourhood 1.68 -> 2.26, 2x cost 0.59 -> 1.50, 2-bar delay 1.22 -> 1.72, worst year
+      0.09 -> 0.15.
+    - Every year and half-year improved (no negative half-years); without 2020 0.88 -> 1.56; 2021 0.94 -> 2.16
+      (not clean: tested after the unlock).
+    - Random-night null (keep a random 314 of 608 nights, 300 draws): median 1.26, 95th pct 1.74 vs 2.35 for the
+      filter (beats 100%; dev 99.7%, 2021 97.7%).
+    - Siblings: above yesterday's close 2.27, above today's mean 2.21, above the 09:30 open 2.80; only "last 30
+      minutes up" fails (1.51). Not an auction-print artefact; we kept the pre-registered 09:15 version, not the
+      best sibling.
+    - Rule book 21/21. ADOPTED. Official: Sharpe 2.356, CAGR 16.06%, DD -4.14%, 314 trades (65/yr).
+    - The skeptic agent for this change hit a rate limit; the sibling and null checks above were done instead.
+
+**Rule v3 (2026-10-29, applies to all later decisions):** a change is adopted only if its primary criterion passes
+(rule v1 for Task 1, rule v2 for Task 2) AND no pipeline robustness measure gets worse by more than 0.1 Sharpe.
+The measures: 1- and 2-step delays, 2x cost, best year removed, worst half-universe, worst neighbour.
+T1-L7a passes v3; T2-L7b fails it.
+

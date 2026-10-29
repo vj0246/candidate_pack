@@ -5,9 +5,11 @@ Idea
   On Nifty, the return is earned overnight and given back during the session. On 2017-2020 bars the close-to-open
   gap averaged about +15 bp a night while open-to-close lost about 10 bp a day, with the same signs in every year.
   The overnight premium is concentrated in uptrends: about +19 bp a night when the index is above its 20-day
-  average, about +10 bp below it (not significant). So: late in the session, if the index is in an uptrend on both a
-  short and a long horizon, buy the future, hold it overnight, and sell after the first bar of the next morning.
-  Otherwise stay in cash (which earns the 6% liquid-fund rate).
+  average, about +10 bp below it (not significant). It is also larger after days that have risen: buying pressure
+  during the session tends to carry into the next open, while after a falling day the night pays less for the same
+  risk. So: late in the session, if the index is in an uptrend on both a short and a long horizon AND is above
+  today's opening level, buy the future, hold it overnight, and sell after the first bar of the next morning.
+  Otherwise stay in cash (which earns the 6% liquid-fund rate). Skipping the down days also halves the trading.
 
 Timing
   - Entry is decided on the close of the first bar at or after `t_in` and filled at the next bar's open. 14:30 leaves
@@ -16,8 +18,9 @@ Timing
     the 09:30 open, a continuous-trading price, not the 09:15 opening-auction print.
 
 Causality
-  The trend filter compares the current bar's close with averages of COMPLETED daily closes (days before today).
-  Nothing uses a later bar. The function gives the same value at bar i whether or not later bars exist.
+  The trend filter compares the current bar's close with averages of COMPLETED daily closes (days before today) and
+  with today's first-bar open, which is already in the past at the decision bar. Nothing uses a later bar. The
+  function gives the same value at bar i whether or not later bars exist.
 """
 import numpy as np
 import pandas as pd
@@ -43,8 +46,10 @@ def positions(bars: pd.DataFrame, params: dict) -> pd.Series:
     hhmm = bars.index.hour * 100 + bars.index.minute
     day = bars.index.normalize()
     new_day = np.r_[True, day[1:] != day[:-1]]
+    day_open = bars['open'].groupby(day).transform('first').to_numpy()     # today's first bar: known by 09:30
     uptrend = (close > _sma_of_completed_days(bars, params['n_fast'])) & \
-              (close > _sma_of_completed_days(bars, params['n_slow']))     # NaN compares False: flat in warm-up
+              (close > _sma_of_completed_days(bars, params['n_slow'])) & \
+              (close > day_open)                                           # NaN compares False: flat in warm-up
 
     want = np.zeros(len(bars))
     pos, exit_done, entry_done = 0.0, False, False

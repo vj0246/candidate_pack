@@ -23,5 +23,5 @@
 | U11 | short warm-up (hidden run with little history): runs without error, equity finite | PASS | starts with 1 and 31 rows of history: final equity 2.359 / 2.267 |
 | U12 | a -50% corporate-action gap in a held name is survived (no crash, finite equity) | PASS | final equity 2.349 vs 2.491 without the gap |
 | U13 | result does not depend on the column (ticker) order | PASS | max equity diff 0.0e+00 |
-| U14 | runtime well under 10 minutes, also for a hidden file about 2x longer (email rule 3) | PASS | backtest 66 s (run in parallel with 8 others) |
+| U14 | runtime well under 10 minutes, also for a hidden file about 2x longer (email rule 3) | PASS | backtest 208 s (run in parallel with 8 others) |
 | U15 | stress result computed: 2x costs | PASS | Sharpe 1.95, CAGR 43.6%, DD -16.9% |

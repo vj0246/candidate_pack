@@ -124,3 +124,9 @@ Chronological. Each entry: hypothesis, test, numbers, conclusion. Every number c
 - Built a fair null by period. The final Task 2 blends raw and residual momentum with daily evaluation: official
   2.117, skill +0.41, positive in all three periods.
 
+## 2026-10-29: loop 7 (rule book, pipeline, Kelly, India literature)
+- Rule book: 21/21 automated checks pass for each task. Pipeline: full profiles and stress tables for all strategies.
+- Kelly: the 1x cap binds for both tasks; gating on positive expected edge is the Kelly-consistent use of it.
+- Task 1 adopts the up-day condition: official Sharpe 2.356, DD -4.14%; random-night null and sibling checks pass.
+- Task 2 month skip adopted then reverted (rule v3): it traded robustness for a noise-level gain.
+

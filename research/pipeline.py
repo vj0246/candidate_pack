@@ -38,7 +38,8 @@ def _overnight_ungated(bars, p):
 
 
 T1_STRATS = [
-    ('T1 submitted: trend-gated overnight hold', 'task1.py', None),
+    ('T1 submitted: trend-gated overnight hold, up days only', 'task1.py', None),
+    ('T1 previous: without the up-day condition', 'research/variants/t1_prev_nodayup.py', None),
     ('T1 alt: single 20-day gate (rejected)', 'research/variants/t1_L5_single20.py', None),
     ('T1 baseline: same timing, every night', None, _overnight_ungated),
     ('T1 baseline: template MA 50/200 crossover', 'task1_template.py', None),
@@ -85,6 +86,7 @@ def t1_profile(name, path, fn):
 # ----------------------------------------------------------------------------------------------- task 2
 T2_STRATS = [
     ('T2 submitted: raw+residual blend, daily', 'task2.py'),
+    ('T2 alt: + skip last month (rejected, rule v3)', 'research/variants/t2_L7b_skip.py'),
     ('T2 alt: residual momentum, weekly (L1c)', 'research/variants/t2_L1c.py'),
     ('T2 alt: raw momentum, weekly, after the fix (L0)', 'research/variants/t2_L0.py'),
     ('T2 baseline: template top-10 by 6-month return, monthly', 'task2_template.py'),

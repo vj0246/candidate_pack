@@ -34,6 +34,9 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
    check looked favourable, but it secretly conditioned on the 14:30 re-entry, which depends on the very afternoon
    being measured. Decided causally at 09:15, the stretch we would hold averaged -8.6 bp (t -3.7): holding through
    costs 3.9 bp a day net of the saved cost. The intraday drag in uptrends is real.
+9. **Going flat in high-volatility nights** (loop 7, Kelly / mean-variance reasoning). A state adds Sharpe only if
+   its mean/variance beats the strategy's; per-night mean/variance by volatility tercile was 0.0044 / 0.0035 / 0.0040
+   against 0.0040 overall, so no volatility state is worth dropping. Rejected without a backtest.
 
 ## Task 2
 
@@ -79,4 +82,10 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
     of early 2024, residual in the high-beta rally of 2023), so we submit their average (+0.80 / +0.03 / +0.21).
 14. **Monthly rebalancing on the residual version** (loop 5). Full-window Sharpe 2.02 looked better, but shifting the
     rebalance day dropped it as low as 1.42 and the random half-universe median fell from 1.92 to 1.43: calendar luck.
+15. **Volatility-adjusted raw momentum** (return divided by volatility, as in NSE's momentum indices; loop 7). Its
+    skill over the fair random benchmark fell to -0.94 Sharpe in Jan-Sep 2023 (vs +0.03 for the submitted version):
+    in that rally the winners were the volatile names, and dividing by volatility pushed them down the ranking.
+16. **Skipping the most recent month** (12-1 convention; loop 7). Best worst-period skill (+0.11 vs +0.03) and a
+    higher Sharpe (2.15), but more dependent on 2023 (Sharpe without it 0.94 vs 1.21), more sensitive to execution
+    delay (2-day delay 1.90 vs 2.05) and 18% more turnover. Briefly adopted, then reversed under rule v3.
 

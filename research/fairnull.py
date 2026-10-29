@@ -26,6 +26,8 @@ CANDS = {
     'final': 'task2.py',
     'L6a': 'research/variants/t2_L6a_tranche.py',
     'L6b': 'research/variants/t2_L6b_novol.py',
+    'L7a': 'research/variants/t2_L7a_voladj.py',
+    'L7b': 'research/variants/t2_L7b_skip.py',
 }
 SEEDS = 24
 _D = None

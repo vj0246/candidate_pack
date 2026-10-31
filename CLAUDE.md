@@ -1,5 +1,7 @@
 # candidate_pack
 
+Cloud or new session: read `CONTEXT.md` first (full handover).
+
 H TO H Partners LLP quant research intern take-home. Task 1: Nifty 50 futures strategy on 15-min bars. Task 2: long-only NSE stock portfolio on daily bars. Scored by an identical copy of `harness_public.py` on unseen data.
 
 ## Stack

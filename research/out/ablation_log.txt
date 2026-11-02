@@ -3,3 +3,7 @@ submitted                          delay1  sharpe 2.126 cagr 0.484 dd -0.145 tra
 submitted                          delay2  sharpe 2.048 cagr 0.450 dd -0.144 trades 287  19s
 submitted                          cost2x  sharpe 1.953 cagr 0.436 dd -0.169 trades 299  19s
 no volatility sizing               base    sharpe 2.152 cagr 0.500 dd -0.166 trades 299  17s
+no volatility sizing               delay1  sharpe 2.082 cagr 0.486 dd -0.149 trades 284  17s
+no volatility sizing               delay2  sharpe 2.022 cagr 0.456 dd -0.147 trades 286  16s
+no volatility sizing               cost2x  sharpe 1.988 cagr 0.454 dd -0.173 trades 299  17s
+fill free cash (with vol sizing)   base    sharpe 2.104 cagr 0.492 dd -0.159 trades 297  18s

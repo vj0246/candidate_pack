@@ -6,6 +6,7 @@ base cost, 1- and 2-step fill delay and 2x cost. All numbers are after costs. Th
     python -m research.ablation            # writes research/out/ablation.json and prints tables
 """
 import json
+import multiprocessing as mp
 import os
 import time
 import types
@@ -157,7 +158,7 @@ def main():
     jobs = [(n, lab, k, cm) for n in T2_VARIANTS
             for lab, k, cm in (('base', 0, 1), ('delay1', 1, 1), ('delay2', 2, 1), ('cost2x', 0, 2))]
     t2 = {}
-    with ProcessPoolExecutor(3) as ex:
+    with ProcessPoolExecutor(3, mp_context=mp.get_context('spawn')) as ex:
         for name, lab, out in ex.map(_t2_job, jobs):
             t2.setdefault(name, {})[lab] = out
     json.dump({'task1': t1, 'task2': t2}, open(os.path.join(OUT, 'ablation.json'), 'w'), indent=1, default=float)

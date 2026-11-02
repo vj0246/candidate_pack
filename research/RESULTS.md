@@ -83,3 +83,22 @@ lower. (4) Holdout spent: holdout-informed like every change since D-010.
 delay2 +0.24, year_min +0.30) and no robustness measure worsens (all of delay1, delay2, cost2x, best year removed and
 worst neighbour improve). Not adopted: the lead and the audit agent decide. Trial counter: 1. Loop stopped per stop
 rule (a).
+
+### R2 [T2] Closing-basis trailing stop (market sell next open when the close breaks the stop) — trial 2
+- Pre-registered 2026-11-02, before any run. Task 1 parked pending audit of R1 (coordinator).
+- Hypothesis: the intraday stop (fills when the day's LOW breaks peak x 0.85) is triggered by intraday wicks in thin
+  mid and small caps that close back above the level; those exits cause the short-hold churn (55 trades held
+  <= 5 days, -4.4% average; 109 stop exits). Exiting only when the CLOSE is below the level removes wick stop-outs,
+  cuts turnover, and keeps the drawdown insurance, at the cost of a later exit (next open) on genuine breaks.
+- Rationale (India): Indian mid and small caps have shallow order books; intraday liquidity air pockets (block
+  sales, F&O-ban/ASM-list news, stop clusters) produce wicks that mean-revert by the close. Indian discretionary
+  traders commonly use closing-basis stop-losses for exactly this reason. The closing price is set by NSE as a
+  30-minute VWAP (14:59-15:29), a robust level.
+- Rule change: replace the daily stop-sell order with: if today's close < (1 - trail_stop) x highest close since
+  entry, a market sell at the next open. Everything else unchanged (the buy-side "intact" check already uses closes).
+  No new parameter; PARAMS unchanged (6).
+- Expected effect: fewer stop exits and fewer short holds, lower turnover and cost drag; larger loss on gap-down
+  breaks; DD could be slightly deeper.
+- Pass criterion: rule v3 = rule v2 (full Sharpe >= 1.9, DD better than -25%, worst-period fair-null skill at least
+  0.05 above the baseline's +0.034, i.e. >= +0.084) AND no robustness measure (1/2-day delay, 2x cost, best year
+  removed, worst half-universe, worst neighbour) worse by more than 0.1 Sharpe.

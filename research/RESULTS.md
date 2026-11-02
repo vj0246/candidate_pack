@@ -393,3 +393,142 @@ Trial counter: 7.
 
 Loop 10 closed (coordinator: stop after R6 and R7). Seven trials: R1 (T1) PASS pending audit and the user's
 realism decision; R2-R7 FAIL.
+
+## Audit A1: submitted files (audit agent, 2026-11-02)
+Scope: task1.py (D-013) and task2.py (D-012) as committed at 0ed6311. Every number below comes from a run I made on this
+box (Python 3.13.18, numpy 2.5.3, pandas 3.0.5, 1 BLAS thread; both files reproduce the official 2.356 and 2.117
+exactly under these newer versions). Scripts and raw output: `research/audit/a1_t1.py` -> `a1_t1.json`,
+`a1_t1_odd.py`, `a1_t1_upday.py`, `a1_t2.py` -> `a1_t2_task2.json`, `a1_t1_variant.py` -> `a1_t1_R1_exit915open.json`,
+harness logs `a1_harness_t1.txt`, `a1_harness_t2.txt`, `a1_spotcheck_R2_R5.txt`.
+
+### CRITICAL (rule breach or look-ahead): none found
+- T1 look-ahead: whole-prefix equality on 592 truncation cuts (400 random, 60 first-of-day, 60 last-of-day, 80 at
+  14:30 decision bars): 0 mismatches. Future-noise injection (all bars after t replaced by a 1%/bar random walk) at
+  40 cutoffs plus 10 "drop the rest of the day, append 3 odd bars" tests: 0 mismatches. Code review agrees: SMAs use
+  `shift(1)` of completed daily closes; `day_open` is the day's first bar (in the past at 14:30); the loop is causal.
+- T2 look-ahead: orders and equity identical, day by day, between the full data and (a) data truncated at
+  2022-09-30 / 2023-09-29, (b) the same with every symbol that lists after the cutoff deleted (column existence
+  carries no information), (c) all prices x exp(N(0, 0.2)) and volumes randomised after 2023-03-31 plus a fake,
+  liquid, trending symbol that exists only after the cutoff: 0 order mismatches over 146 / 393 / 271 days, max
+  equity diff 0.0. No same-day close-for-open use is possible (the harness slices `hist`); PCA, regime and
+  liquidity use only `hist`; no module-level state.
+- Params 4 (T1) and 6 (T2); no hard-coded dates; deterministic.
+
+### HIGH
+**H1. T2 skill over its own universe is not established; the 2.12 is mostly survivorship-biased small/mid-cap beta
+in one rally.**
+- Equal-weight all liquid names + the same regime (close-to-close, signal at t-1; not implementable, a beta
+  reference): Sharpe 2.30. Regressing task2 daily returns on it: beta 1.09, alpha +6.7%/yr, **alpha t = 0.79**; IR vs
+  the benchmark 0.76, which deflates to DSR 0.18 (N = 30) / 0.09 (N = 100).
+- Fair null re-run with 16 NEW seeds (100 to 115; persistent random ranks, same code path): full +0.27 (actual beats
+  75% of nulls); periods Mar-Dec 2022 **+0.68**, Jan-Sep 2023 **-0.13**, Oct 2023-Jun 2024 **-0.06**. Daily active
+  return vs the mean null path: IR 1.05, **t 1.59**. Ranking skill is visible only in 2022.
+- Concentration: 86% of log return earned from Apr 2023 on (Sharpe before Apr 2023 **0.79**, after 3.03); ex-2023
+  1.21; top 10 trades = 69% of summed trade returns; top 5 names (TITAGARH, ANANDRATHI, RECLTD, CUPID, JWL) 41%;
+  dropping the 10 best days 1.53.
+- Deflated Sharpe vs 0 (T = 576 days, skew -1.68, kurtosis 13.0): with the null sampling variance, N = 30 / 100 /
+  200 trials give deflated SR **0.74 / 0.44 / 0.29** (DSR prob 0.84 / 0.72 / 0.65). With the (much smaller)
+  dispersion of my 23-cell grid (sd 0.12) as V, deflated SR 1.86 / 1.80 / 1.78, but that variance understates the
+  search because all variants share the same beta. Trial count: >= 80 full-window configurations (18 failed ideas,
+  ~25 loop candidates, ~40 grid cells, R2-R5, R7), so N = 100 is the central case.
+- Survivorship: names already liquid at the window start (317) give 1.82 (-0.29).
+- **Realistic hidden Sharpe after costs: 0.3 to 1.1 (central about 0.7). Max DD: -15% to -30%.** A -25% breach is
+  plausible in a "tougher" market: in-sample skew is strongly negative and the regime has fired only 3 times.
+
+**H2. The adoption statistic (rule v2/v3 worst-period fair-null skill) is dominated by seed noise, and the rules were
+written after seeing results.**
+- The same submitted file, same periods, 16 different seeds: worst-period skill moves from the lead's +0.03 (24
+  seeds 0 to 23) to -0.13. Null per-period spread (p90 - median) is about 0.5 to 0.6 Sharpe, so the standard error
+  of a 24-seed null median is about 0.1 and the per-period actual-vs-null difference has an SD of about 0.45. The
+  0.05 materiality threshold is smaller than the measurement error. The L6blend choice (worst period +0.03 vs L1c
+  -0.12, L6raw -0.26) and the R2-R5 margins (+0.02 to -0.35) are not distinguishable from noise.
+- Circularity: rule v2 was defined after four candidates' period results; rule v3 after L7b passed v2 and was
+  disliked; T1-L7a (up-day) was adopted under rule v1 on the day v3 was written. All changes since D-010 are
+  holdout-informed, so there is no clean out-of-sample number for either submitted file. `wf_oos` re-slices the
+  same data and is a robustness proxy, not OOS.
+- Fix for the report: say this plainly; quote selection skill with its seed range, or use the daily active-return
+  t-stat (1.59) instead of a period minimum.
+
+### MEDIUM
+**M1. T1 is one regime deep.** 2020 = 52% of P&L (2020 H2 alone 50%, half-year Sharpe 6.98); 2017 Sharpe 0.15,
+2017-2019 1.25, ex-2020 1.56; dropping the 20 best days 1.54; top 10 trades 25% of trade P&L (top 20 43%). DSR is
+not the problem: T = 1193 days, skew 0.56, kurtosis 11.4; null-variance deflated SR **1.63 / 1.40 / 1.19 / 1.08** at
+N = 10 / 30 / 100 / 200 (DSR prob >= 0.99 throughout; ~100 trials per the earlier skeptic plus the up-day siblings).
+The risk is non-stationarity, which DSR does not price. The up-day filter is consistent in sign each year (6 of 6),
+but within trend-gated nights the up minus not-up difference is t 1.19 in 2017-2019 (8.5 vs 2.9 bp), t 1.91 in 2020
+and t 2.04 in 2021+, so most of its evidence sits in the years used to pick it. In-sample lift 1.73 -> 2.36 should be
+expected to roughly halve. **Realistic hidden Sharpe (current task1.py): 0.6 to 1.3, central about 1.0; DD -5% to
+-12%.**
+
+**M2. T2 drawdown margin depends on the regime length.** My grids (Sharpe / DD): hold_rank x trail_stop 1.79 to 2.22,
+the chosen cell is not a peak (hold_rank 45 gives 2.22); horizons variants 1.87 to 2.20; n_pos x regime_days:
+regime_days 125 gives 1.77 to 1.92 and DD -21.5% to **-25.5%** (n_pos 10). The surface is a plateau (grid sd 0.12),
+not an isolated peak, but the DD bar is only about 2 regime steps away.
+
+**M3. Survivorship cuts both ways on the score.** The universe is "liquid in Oct 2026", which is the END of the
+hidden window, so the hidden score is also survivorship-flattered (late bloomers that rallied into Oct 2026 are in,
+dead names are out). The report should say the bias inflates both in-sample and hidden results, and that
+names-liquid-at-start (1.82) is only a partial estimate; dead names cannot be added back.
+
+**M4. T1 economics vs score.** The P&L is the spot close-to-09:15-open gap: summed daily contributions are gap
++0.675, 09:15 bar -0.037, session after entry +0.026. I found no stale-print artefact: first open equals the
+previous close on 0.08% of days; within-day open vs previous close MAD 0.37 bp (p99 2.0 bp); on held nights the
+09:15 bar reverses the gap (corr -0.13; after a >0.5% down gap +16.6 bp, n 12) rather than catching up, which is
+the opposite of what stale constituents would cause. The scorer uses spot, so futures basis and GIFT-Nifty-led
+openings do not affect the score, but a real futures capture would differ (basis noise, weekend carry). Disclose as
+a modelling assumption.
+
+### LOW
+- **L1 Odd sessions (T1).** Missing 14:30 bar -> decides at 14:45; Saturday special sessions -> exit only; evening
+  Muhurat -> overnight hold decided on one bar's "up day"; one-bar 15:15 day -> holds through. A 2025-style
+  afternoon Muhurat (13:45 to 14:30) enters on the 14:30 bar with no later bar, so the fill is the NEXT day's 09:15
+  open and the exit 09:30: one round trip on the 09:15 bar (5 bp plus that bar's drift, about -7 bp on average).
+  It happens once in the hidden window. History is unchanged when odd sessions are appended.
+- **L2 Corporate actions (T2).** SPLPETRO was never traded. The 35% filter only blocks buys after a jump. Holding
+  ABFRL / STAR / INDIAGLYCO / ALLCARGO through their hidden-window jump would book a phantom loss of about weight x
+  50% (about -3% of equity) via the stop at min(open, trigger). In-sample, 8 of 110 stop exits gapped more than 5%
+  through the trigger.
+- **L3 Dividends.** Not adjusted. For T2, ordinary yields (momentum names mostly < 1%) cannot trigger a 15% stop or
+  move a 3 to 9 month rank materially. For T1, ex-dividend drops lower the spot gap, so the bias is conservative.
+- **L4 Timestamps.** Bar-start convention handled correctly (decide 14:30 bar close, fill 14:45 open; exit decided
+  on the 09:15 bar close, fill 09:30). Harness-version robustness confirmed on pandas 3.0.5.
+- **L5 Hidden-only file without train warm-up:** T1 flat about 100 trading days; T2 buys nothing before 64 rows
+  (already known).
+
+### Must be disclosed in report.pdf
+1. T2: alpha over EW-liquid + regime t 0.79; selection-skill period increments change sign with the seed set (+0.03
+   -> -0.13 worst period); 86% of log return from Apr 2023; top 10 trades 69%; DSR at N = 100: deflated SR 0.44.
+2. Survivorship inflates the hidden score too (universe chosen at the end of the hidden window).
+3. T1: 2020 = 52% of P&L, 2017-2019 Sharpe 1.25; DSR at N = 100: deflated SR 1.19; up-day (and R1 if adopted) chosen
+   after the holdout unlock.
+4. Trial counts (T1 ~100, T2 >= 80 configurations, plus loop 10's 7) and that rules v2/v3 were written after seeing
+   results.
+5. Expectations: T1 about 0.6 to 1.3; T2 about 0.3 to 1.1 with real risk of a DD near -25%.
+
+### Audit of R1: CLEAR (with disclosure)
+`research/variants/t1_R1_exit915open.py` (flat decided on the entry day's 15:15 bar, fills at the next 09:15 open).
+- Look-ahead: harness check OK; whole-prefix truncation at 436 cuts (incl. 14:30 / 15:00 / 15:15 bars and day
+  boundaries) and future noise at 30 cutoffs: 0 mismatches. The odd-session fallbacks are causal by construction.
+- Reproduced: Sharpe **2.702**, CAGR 17.02%, DD -4.32%, 314 trades, win 72.3% (matches the R1 entry exactly). Same
+  314 entries as task1.py; daily correlation 0.88.
+- Mechanism: drops the 09:15 bar (held-night mean -1.2 bp, t -0.91, sd 23 bp), so the gain is mostly variance
+  reduction, not a fitted mean. It extends a monotone surface (t_out 09:15 2.36 > 09:30 1.98 > 09:45 1.75 > 10:00
+  1.69), so it is not an isolated peak. A 1-bar delay turns R1 back into roughly the current file, so the downside
+  is bounded.
+- Noise test: paired 20-day block bootstrap of the Sharpe difference: +0.35, 90% CI **[+0.02, +0.73]**, P(<= 0) 4.1%.
+  One-sided p of about 0.04 is marginal once the 7 loop-10 trials are counted. By year the difference is +0.30 /
+  +0.85 / +0.33 / +0.50 (2017 to 2020) but **-0.03 (2021) and -0.53 (Jan 2022)**, so there is no gain in the only
+  years after the original design.
+- DSR (null V): deflated SR 1.75 / 1.54 / 1.43 at N = 30 / 100 / 200.
+- Expected hidden gain: 0 to +0.3, not +0.35.
+- Disclose: the exit fills at the spot index's 09:15 auction-derived print, reversing D-007's stated realism reason
+  (and failed_ideas T1 #1); a real futures exit at 09:15 carries opening-spread and basis risk the harness does not
+  model; holdout-informed.
+
+### Audit spot-check of FAIL entries
+- R2 (`t2_R2_closestop.py`): official harness reproduced, Sharpe 2.139, CAGR 49.35%, DD -18.58%, 257 trades. Matches.
+- R5 (`t2_R5_liqhyst.py`): reproduced, Sharpe 2.371, CAGR 55.75%, DD -16.49%, 288 trades. Matches. FAIL is the right
+  call, but for the reason the entry gives beyond the rule (gain from two small caps held below the liquidity floor,
+  survivorship-exposed). Its rule-v2 margin (+0.02) is inside the seed noise documented in H2, as are all R2-R5
+  margins.
+- R3, R4, R6, R7: not re-run (FAIL, no adoption pending).

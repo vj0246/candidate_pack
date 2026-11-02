@@ -1,0 +1,10 @@
+Task 2: t2_R2_closestop.py  params={'n_pos': 15, 'horizons': (63, 126, 189), 'hold_rank': 30, 'regime_days': 100, 'trail_stop': 0.15, 'rebalance': 'daily'}  (backtest took 15.4s)
+cagr             49.35%
+max_dd           -18.58%
+sharpe           2.139
+trades           257
+Task 2: t2_R5_liqhyst.py  params={'n_pos': 15, 'horizons': (63, 126, 189), 'hold_rank': 30, 'regime_days': 100, 'trail_stop': 0.15, 'rebalance': 'daily'}  (backtest took 16.0s)
+cagr             55.75%
+max_dd           -16.49%
+sharpe           2.371
+trades           288

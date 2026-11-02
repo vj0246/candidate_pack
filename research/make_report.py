@@ -322,7 +322,10 @@ def main(name):
                    'Task 1 earned %.0f%% of its profit in 2020 (Sharpe %.2f over 2017-2019). Rules v2 and v3 were written '
                    'after seeing candidate results, and a final loop tested 7 further pre-registered ideas (logged in '
                    'research/RESULTS.md). One passed: exiting Task 1 at the 09:15 open scored %.2f, but it fills at the '
-                   'opening-auction print, so we kept the 09:30 exit for realism.' % (
+                   'opening-auction print, so we kept the 09:30 exit for realism. An ablation (research/ablation.py) removed one '
+                   'component at a time: no variant raised CAGR without lowering Sharpe, deepening drawdown or weakening '
+                   'the delay tests by more than 0.1, except dropping volatility sizing (+1.9 CAGR points, Sharpe +0.04), '
+                   'which we did not adopt because that gain is within noise.' % (
                        d1(200)['deflated_sr_ann'], d1(30)['deflated_sr_ann'], d1(200)['dsr'],
                        d2(200)['deflated_sr_ann'], d2(30)['deflated_sr_ann'], d2(200)['dsr'], d2(30)['dsr'],
                        g2(200)['deflated_sr_ann'], g2(30)['deflated_sr_ann'], eb2['alpha_t'],

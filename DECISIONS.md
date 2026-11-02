@@ -141,6 +141,16 @@ One entry per decision: what, alternatives, evidence. Newest last.
 - **Environment note:** report rebuilt in a cloud session with matplotlib 3.11.2 and reportlab 5.0.1 (3.9.0 does not
   build there); figures may differ cosmetically from the earlier local build.
 
+## D-015 Loop 11 ablation for CAGR; no change (2026-11-02)
+- **Question (user):** raise CAGR without hurting Sharpe or drawdown.
+- **Evidence:** research/ablation.py removed one component at a time (16 variants x base, 1/2-step delay, 2x cost;
+  table in research/RESULTS.md Loop 11). Task 1 CAGR is structurally capped (extra nights earn about zero net; best
+  +3 points costs 0.16 Sharpe and 0.21 on the 2-bar delay). Task 2 is ~96% invested whenever risk-on, so idle cash is
+  not the lever; regime, 15 names and the stop all earn their place; hold_rank 45 fails the delay tests.
+- **Decision (user):** keep both files. Dropping volatility sizing (+1.9 CAGR points, Sharpe +0.035) is within noise
+  and was rejected in loop 6; re-adopting it after seeing results would add a forking-paths disclosure for no
+  reliable gain. One sentence on the ablation added to report.pdf section 3.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

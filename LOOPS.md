@@ -407,3 +407,7 @@ All figures after costs unless labelled gross.
   (research/review_external_research.md).
 - Audit A1: no look-ahead; T2 skill weak (alpha t 0.79), deflated Sharpe T1 1.08 to 1.40, T2 0.29 to 0.74 (null
   dispersion). Disclosed in report.pdf. Submitted files unchanged.
+
+## Loop 11 (2026-11-02): ablation for CAGR (research/ablation.py; table in research/RESULTS.md)
+- 16 one-component variants. No change adopted (D-015): Task 1 CAGR is capped by the edge per night; Task 2 is
+  already fully invested when risk-on; the only clean lever (drop volatility sizing, +1.9 CAGR points) is noise-level.

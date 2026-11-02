@@ -102,3 +102,187 @@ rule (a).
 - Pass criterion: rule v3 = rule v2 (full Sharpe >= 1.9, DD better than -25%, worst-period fair-null skill at least
   0.05 above the baseline's +0.034, i.e. >= +0.084) AND no robustness measure (1/2-day delay, 2x cost, best year
   removed, worst half-universe, worst neighbour) worse by more than 0.1 Sharpe.
+
+#### R2 results (2026-11-02; variant `research/variants/t2_R2_closestop.py`; driver `python -m research.r10_t2 <variant>` with 3 workers, 1 BLAS thread each; log `research/out/r10_t2_R2_log.txt`, raw `research/out/r10_t2_t2_R2_closestop.json`)
+Official harness: Sharpe 2.139, CAGR 49.35%, max DD -18.58%, 257 trades (111/yr), win rate 50.6%, avg trade +5.73%,
+avg hold 24.7 days, time in market 76.0%, turnover 14.3x/yr. Year returns 2022 / 2023 / H1 2024: 12.9% / 84.1% / 22.2%.
+
+| After costs | task2.py | R2 | diff |
+|---|---|---|---|
+| Sharpe | 2.117 | 2.139 | +0.02 |
+| CAGR | 48.09% | 49.35% | +1.26 pts |
+| Max DD | -16.31% | -18.58% | -2.27 pts |
+| Trades (per yr) | 299 (129) | 257 (111) | -42 |
+| Held <= 5 days (avg ret) | 55 (-4.4%) | 30 (-3.6%) | -25 |
+| Avg hold (days) | 21.3 | 24.7 | +3.4 |
+| Turnover /yr | 16.8x | 14.3x | -2.6x |
+| Cost drag (CAGR pts) | 4.66 | 4.11 | -0.55 |
+| 1-day / 2-day delay | 2.13 / 2.05 | 2.28 / 2.39 | +0.15 / +0.34 |
+| 2x cost | 1.95 | 2.00 | +0.05 |
+| Best year (2023) removed | 1.21 | 1.23 | +0.03 |
+| Half-universes median / worst | 1.85 / 1.44 | 2.01 / 1.61 | +0.16 / +0.18 |
+| Neighbours mean / worst | 2.03 / 1.87 | 2.08 / 1.90 | +0.05 / +0.03 |
+| Worst DD halves / neighbours | -20.0% / -21.5% | -19.5% / -23.6% | +0.5 / -2.1 pts |
+| Early-liquid universe | 1.82 | 1.99 | +0.17 |
+| Sharpe Mar 2022-Sep 2023 / Oct 2023-Jun 2024 | 2.07 / 2.25 | 1.78 / 2.76 | -0.29 / +0.52 |
+| Year Sharpe 2022 / 2023 / 2024 | 1.16 / 3.72 / 1.29 | 0.87 / 3.73 / 1.71 | |
+| **Fair-null skill: full** | +0.41 | +0.30 | -0.11 |
+| Mar-Dec 2022 / Jan-Sep 2023 / Oct 2023-Jun 2024 | +0.80 / +0.03 / +0.21 | +0.50 / -0.32 / +0.47 | |
+| **Worst-period skill** (v2: >= +0.084) | +0.03 | **-0.32** | -0.35 |
+| Trades actual / null median | 299 / 239 | 257 / 218 | |
+
+**Verdict: FAIL under rule v3** (primary rule v2 fails: worst-period skill -0.32 vs +0.03 needed +0.08; Sharpe and DD
+bars pass, and no robustness measure worsens by > 0.1). Why: the closing-basis stop is an infrastructure gain that
+helps random persistent picks at least as much as our ranking. Its gains come in Oct 2023 to Jun 2024, while
+Mar 2022 to Sep 2023 gets worse (2.07 to 1.78), and drawdowns deepen (-18.6%; worst neighbour -23.6%). A gap-down
+through the level now fills a day later at the open. Trial counter: 2.
+
+### R3 [T2] Buy only on a down day (pullback entry) — trial 3
+- Pre-registered 2026-11-02, before any run.
+- Hypothesis: a new buy filled at the next open right after a strong up-close pays the overnight continuation gap and
+  then suffers the short-term reversal; buying a top-ranked name only after a day on which it closed lower gets a
+  better entry and fewer instant rank-outs (30 of the 55 holds of <= 5 days are rank-outs, mostly bought at the top
+  and sliding to ranks 31 to 40 within days, average -4.4%).
+- Rationale (India): one-day to one-week reversal is strong in Indian stocks (retail flow provides and demands
+  liquidity; momentum stocks attract MIS/intraday chasing that unwinds), and strong closes in mid caps tend to gap
+  up at the next open, so a market-on-open buy after an up day pays the gap. The momentum ranking stays the
+  selection; only the entry day changes.
+- Rule change: a new buy additionally requires today's close < yesterday's close (last traded prices). Holdings,
+  sells, stops, sizing unchanged. No new parameter or constant.
+- Expected effect: entries delayed by a day or two on average; somewhat more cash; trades similar or slightly fewer;
+  fewer short holds; turnover similar.
+- Pass criterion: as R2 (rule v2 with worst-period skill >= +0.084, Sharpe >= 1.9, DD better than -25%; and no
+  robustness measure worse by > 0.1).
+
+#### R3 results (2026-11-02; variant `research/variants/t2_R3_downday.py`; log `research/out/r10_t2_R3_log.txt`, raw `research/out/r10_t2_t2_R3_downday.json`)
+Official harness: Sharpe 2.098, CAGR 46.38%, max DD -18.37%, 281 trades (121/yr), win rate 48.0%, avg trade +4.99%,
+avg hold 21.4 days, time in market 71.5%, turnover 15.8x/yr. Year returns 2022 / 2023 / H1 2024: 16.9% / 70.9% / 21.4%.
+
+| After costs | task2.py | R3 | diff |
+|---|---|---|---|
+| Sharpe | 2.117 | 2.098 | -0.02 |
+| CAGR | 48.09% | 46.38% | -1.71 pts |
+| Max DD | -16.31% | -18.37% | -2.06 pts |
+| Trades (per yr) | 299 (129) | 281 (121) | -18 |
+| Held <= 5 days (avg ret) | 55 (-4.4%) | 44 (-5.0%) | -11 |
+| Turnover /yr / cost drag (CAGR pts) | 16.8x / 4.66 | 15.8x / 4.40 | -1.0x / -0.27 |
+| 1-day / 2-day delay | 2.13 / 2.05 | 2.13 / 1.91 | 0.00 / **-0.14** |
+| 2x cost | 1.95 | 1.94 | -0.02 |
+| Best year (2023) removed | 1.21 | 1.36 | +0.16 |
+| Half-universes median / worst | 1.85 / 1.44 | 1.84 / 1.32 | -0.01 / **-0.12** |
+| Neighbours mean / worst | 2.03 / 1.87 | 2.00 / 1.69 | -0.03 / **-0.18** |
+| Worst DD halves / neighbours | -20.0% / -21.5% | -18.3% / -20.8% | |
+| Early-liquid universe | 1.82 | 1.76 | -0.06 |
+| Year Sharpe 2022 / 2023 / 2024 | 1.16 / 3.72 / 1.29 | 1.12 / 3.41 / 1.69 | |
+| Fair-null skill full | +0.41 | +0.45 | +0.04 |
+| Mar-Dec 2022 / Jan-Sep 2023 / Oct 2023-Jun 2024 | +0.80 / +0.03 / +0.21 | +0.93 / -0.09 / +0.50 | |
+| **Worst-period skill** (v2: >= +0.084) | +0.03 | **-0.09** | -0.13 |
+
+**Verdict: FAIL under rule v3**: the primary fails (worst-period skill -0.09), and three robustness measures drop by
+more than 0.1: 2-day delay -0.14, worst half-universe -0.12, worst neighbour -0.18. Waiting for a down close
+misses the strongest leaders in a broad rally (Jan-Sep 2023 skill -0.09, 2023 Sharpe 3.41 vs 3.72). Short holds
+fell only from 55 to 44 and got worse on average (-5.0%), so the pullback does not prevent the fast fades.
+Trial counter: 3.
+
+### R4 [T2] Score smoothing: rank on the average of the last 5 daily scores — trial 4
+- Pre-registered 2026-11-02, before any run.
+- Hypothesis: daily evaluation (adopted to remove weekday timing luck) also re-ranks on daily noise in the residual
+  leg. Names jump into the top 15 for a day and fall back to ranks 31 to 40 within a week; 30 of the 55 holds of
+  <= 5 days are such rank-outs. Ranking on a one-week moving average of each name's blended score keeps daily
+  evaluation, so there is still no weekday luck, but it trades on the persistent part of the signal only.
+- Rationale: trade slowly toward the target (Garleanu-Pedersen 2013); Novy-Marx and Velikov (2016) show that
+  signal smoothing and buy/hold buffers are the cheapest turnover cuts for momentum. For India, 0.2% a side plus
+  wider spreads in mid caps make one-day rank spikes costly. Unlike R2/R3, this changes the ranking only. The fair
+  null's persistent random scores are already smooth, so the null is unaffected and any gain is selection.
+- Rule change: keep each day's blended score in `state`; rank names eligible today on the mean of their scores over
+  the last 5 evaluations (days when a name was not eligible are skipped; with less history, what exists). New
+  constant SMOOTH_DAYS = 5 (one trading week; a single value, not tuned, disclosed as a structural constant).
+  PARAMS unchanged (6). The buy filter, sizing, stops and regime are unchanged.
+- Expected effect: fewer short holds and rank-outs; turnover and cost drag down; entries lag by a few days.
+- Pass criterion: as R2.
+
+#### R4 results (2026-11-02; variant `research/variants/t2_R4_smooth.py`; log `research/out/r10_t2_R4_log.txt`, raw `research/out/r10_t2_t2_R4_smooth.json`)
+Official harness: Sharpe 1.970, CAGR 45.31%, max DD -17.22%, 266 trades (114/yr), win rate 44.0%, avg trade +4.91%,
+avg hold 23.4 days, time in market 74.8%, turnover 15.0x/yr. Year returns 2022 / 2023 / H1 2024: 17.9% / 68.2% / 20.2%.
+
+| After costs | task2.py | R4 | diff |
+|---|---|---|---|
+| Sharpe | 2.117 | 1.970 | -0.15 |
+| CAGR | 48.09% | 45.31% | -2.78 pts |
+| Max DD | -16.31% | -17.22% | -0.91 pts |
+| Trades (per yr) | 299 (129) | 266 (114) | -33 |
+| Held <= 5 days (avg ret) | 55 (-4.4%) | 41 (-5.2%) | -14 |
+| Turnover /yr / cost drag (CAGR pts) | 16.8x / 4.66 | 15.0x / 4.20 | -1.9x / -0.46 |
+| 1-day / 2-day delay | 2.13 / 2.05 | 1.87 / 1.94 | **-0.26** / **-0.11** |
+| 2x cost | 1.95 | 1.82 | **-0.13** |
+| Best year (2023) removed | 1.21 | 1.31 | +0.10 |
+| Half-universes median / worst | 1.85 / 1.44 | 1.88 / 1.57 | +0.04 / +0.14 |
+| Neighbours mean / worst | 2.03 / 1.87 | 2.05 / 1.81 | +0.02 / -0.06 |
+| Early-liquid universe | 1.82 | 2.07 | +0.25 |
+| Year Sharpe 2022 / 2023 / 2024 | 1.16 / 3.72 / 1.29 | 1.16 / 3.12 / 1.53 | |
+| Fair-null skill full (null median unchanged, as designed) | +0.41 | +0.26 | -0.15 |
+| Mar-Dec 2022 / Jan-Sep 2023 / Oct 2023-Jun 2024 | +0.80 / +0.03 / +0.21 | +0.79 / -0.52 / +0.22 | |
+| **Worst-period skill** (v2: >= +0.084) | +0.03 | **-0.52** | -0.55 |
+
+**Verdict: FAIL under rule v3**: the primary fails (worst-period skill -0.52; Sharpe 1.97 passes the 1.9 bar). Three
+robustness measures drop by more than 0.1: 1-day delay -0.26, 2-day delay -0.11, 2x cost -0.13. The smoothing
+removes noise but also lag-delays every new leader by several days; in the Jan-Sep 2023 rally the move was
+captured late (2023 Sharpe 3.12 vs 3.72). The fast-fade holds were not fixed (41, -5.2%). Trial counter: 4.
+
+### R5 [T2] Liquidity hysteresis: the liquidity floor applies to new buys only — trial 5
+- Pre-registered 2026-11-02, before any run.
+- Diagnostic (instrumented baseline run, before R5 was designed): of 152 rank-out sells, 12 were forced because the
+  name dropped out of the eligible pool, 11 of them because its 60-day median traded value slipped below Rs 10 crore;
+  those exits averaged +20.1% (vs +5.1% for genuine rank-outs), and 5 of the 30 holds of <= 5 days were such
+  liquidity-flicker sells (TDPOWERSYS twice, NEULANDLAB, ASHAPURMIN, CUPID).
+- Hypothesis: the liquidity floor is a tradability condition for entering, not a momentum signal. Selling a winner
+  because its median turnover dipped briefly under the floor is pure cost and cuts winners short.
+- Rationale (India): newly liquid NSE mid and small caps have lumpy delivery volumes (block deals, index-inclusion
+  days, F&O-ban periods), so a 60-day median flickers around a fixed floor. For our position size (about 6% of a
+  small book), exiting a Rs 8-10 crore-a-day name is still cheap. Standard practice in index rules, e.g. NSE's
+  buffers for existing constituents, is to apply entry thresholds more loosely to holdings.
+- Rule change: in the eligibility test, held names are exempt from the liquidity requirement (all other tests:
+  history, positive shortest-horizon return and the 35% jump filter still apply). Buys still need the floor. No new
+  parameter or constant.
+- Expected effect: a dozen fewer forced sells and some re-buys avoided; slightly lower turnover; small effect overall.
+- Pass criterion: as R2.
+
+#### R5 results (2026-11-02; variant `research/variants/t2_R5_liqhyst.py`; log `research/out/r10_t2_R5_log.txt`, raw `research/out/r10_t2_t2_R5_liqhyst.json`)
+Official harness: Sharpe 2.371, CAGR 55.75%, max DD -16.49%, 288 trades (124/yr), win rate 49.6%, avg trade +5.92%,
+avg hold 22.1 days, time in market 75.2%, turnover 16.5x/yr. Year returns 2022 / 2023 / H1 2024: 17.8% / 81.7% / 30.9%.
+
+| After costs | task2.py | R5 | diff |
+|---|---|---|---|
+| Sharpe | 2.117 | 2.371 | +0.25 |
+| CAGR | 48.09% | 55.75% | +7.66 pts |
+| Max DD | -16.31% | -16.49% | -0.18 pts |
+| Trades (per yr) | 299 (129) | 288 (124) | -11 |
+| Held <= 5 days (avg ret) | 55 (-4.4%) | 50 (-5.2%) | -5 |
+| Turnover /yr / cost drag (CAGR pts) | 16.8x / 4.66 | 16.5x / 4.83 | -0.4x / +0.17 |
+| 1-day / 2-day delay | 2.13 / 2.05 | 2.23 / 2.15 | +0.10 / +0.10 |
+| 2x cost | 1.95 | 2.21 | +0.26 |
+| Best year (2023) removed | 1.21 | 1.63 | +0.43 |
+| Half-universes median / worst | 1.85 / 1.44 | 1.95 / 1.52 | +0.10 / +0.08 |
+| Neighbours mean / worst | 2.03 / 1.87 | 2.22 / 1.97 | +0.19 / +0.10 |
+| Worst DD halves / neighbours | -20.0% / -21.5% | -20.0% / -21.7% | |
+| Early-liquid universe (names liquid at the start) | 1.82 | 1.82 | 0.00 |
+| Sharpe Mar 2022-Sep 2023 / Oct 2023-Jun 2024 | 2.07 / 2.25 | 2.08 / 2.89 | +0.01 / +0.64 |
+| Year Sharpe 2022 / 2023 / 2024 | 1.16 / 3.72 / 1.29 | 1.18 / 3.69 / 2.22 | |
+| Fair-null skill full | +0.41 | +0.61 | +0.20 |
+| Mar-Dec 2022 / Jan-Sep 2023 / Oct 2023-Jun 2024 | +0.80 / +0.03 / +0.21 | +0.75 / +0.06 / +0.75 | |
+| **Worst-period skill** (v2: >= +0.084) | +0.034 | **+0.056** | +0.02 |
+
+Attribution (sum of trade return / 15, R5 minus baseline, by symbol): net +0.170. ELECTCAST +0.061 and CUPID +0.052
+give 67% of it; then TARIL +0.051, TDPOWERSYS +0.016, GODFRYPHLP +0.013; FORCEMOT -0.027 is the largest loser.
+The early-liquid universe is identical to baseline (1.82), so the whole gain comes from names that became liquid
+during the window and later dipped below the floor: the late-bloomer, survivorship-sensitive segment (D-009).
+
+**Verdict: FAIL under rule v3**: the primary misses. Worst-period skill +0.056 is up only +0.02 on the baseline's
++0.034, below the 0.05 materiality threshold (needs >= +0.084). Sharpe and DD pass, and every robustness measure
+improves (none worse by > 0.1). Close to a pass, but the rule is the rule. Beyond the rule: the gain is almost all
+Oct 2023 to Jun 2024 and two small caps, held while below the liquidity floor that defines our tradable universe.
+That is the segment most exposed to survivorship bias and to impact costs the flat 0.2% does not model. If the lead
+wants to revisit it, it needs an a priori case and an audit, not a rule exception. Trial counter: 5.
+
+Loop 10 stop: 4 consecutive Task 2 failures (R2 to R5), stop rule (c); Task 1 parked by the coordinator. Five
+trials in loop 10: one pass (R1, Task 1, pending audit), four fails (Task 2).

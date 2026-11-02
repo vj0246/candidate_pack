@@ -95,3 +95,25 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
 18. **Regime hysteresis** (loop 9: after a risk-off, re-enter only once the regime's 100-day average is rising).
     Full-window Sharpe 2.121 vs 2.117, same drawdown, one trade fewer. With three risk-off events in the sample the
     rule barely fires; not worth the extra code.
+
+19. **Closing-basis trailing stop** (loop 10, R2: sell at the next open only when the close is below the stop, to
+    avoid intraday wicks and cut turnover). Sharpe 2.14 vs 2.12, 42 fewer trades, cost drag 4.1 vs 4.7 CAGR points,
+    and better delay and half-universe results; but the drawdown deepened to -18.6% (worst neighbour -23.6%) and its
+    skill over the fair random benchmark fell to -0.32 in Jan-Sep 2023 (vs +0.03). It helps random picks as much as
+    ours, and a gap through the level now exits a day later.
+
+20. **Buy only after a down close** (loop 10, R3: a pullback entry against the Indian short-term reversal). Sharpe
+    2.10 vs 2.12, DD -18.4% vs -16.3%; the 2-day delay (1.91), the worst half-universe (1.32) and the worst neighbour
+    (1.69) all fell by more than 0.1, and the skill over the fair benchmark turned negative in Jan-Sep 2023 (-0.09).
+    In a broad rally the strongest leaders rarely close down, so the filter delays exactly the best entries.
+
+21. **Ranking on a one-week average of daily scores** (loop 10, R4: signal smoothing to cut turnover, after
+    Garleanu-Pedersen and Novy-Marx-Velikov). Turnover fell from 16.8x to 15.0x a year, but Sharpe fell to 1.97, the
+    1-day delay to 1.87 and 2x cost to 1.82, and the skill over the fair random benchmark fell to -0.52 in Jan-Sep
+    2023. Smoothing makes every new leader late, which costs more than the trading it saves.
+
+22. **Liquidity floor for new buys only** (loop 10, R5: do not force-sell a holding because its 60-day median traded
+    value dipped below Rs 10 crore). Sharpe 2.37 vs 2.12 and every robustness check improved, but skill over the fair
+    random benchmark in the weakest period rose only +0.02 (below our +0.05 materiality bar). 67% of the gain came
+    from two small caps (ELECTCAST, CUPID), and names liquid at the window start gained nothing. It is a bet on
+    late-bloomer small caps, the survivorship-exposed segment, held below our own tradability floor.

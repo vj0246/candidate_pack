@@ -1,0 +1,35 @@
+trades: {"n": 281, "by_why": {"market": {"n": 182, "mean_ret": 0.04327426230025447, "median_days": 15.0}, "stop": {"n": 99, "mean_ret": 0.06204482886924379, "median_days": 16.0}}, "held_le5": 44, "held_le5_mean_ret": -0.0498892158239435, "avg_hold_days": 21.416370106761565}
+null trades actual 281, null median 220
+base                           base    2.1168   var    2.0976   diff  -0.0192
+cagr                           base    0.4809   var    0.4638   diff  -0.0171
+max_dd                         base   -0.1631   var   -0.1837   diff  -0.0206
+trades                         base  299.0000   var  281.0000   diff -18.0000
+avg_hold_days                  base   21.3010   var   21.4164   diff  +0.1154
+time_in_market                 base    0.7497   var    0.7151   diff  -0.0347
+win_rate                       base    0.4916   var    0.4804   diff  -0.0112
+avg_trade                      base    0.0486   var    0.0499   diff  +0.0013
+turnover_per_yr                base   16.8464   var   15.8470   diff  -0.9993
+cost_drag_pts                  base    4.6639   var    4.3979   diff  -0.2660
+delay1                         base    2.1265   var    2.1258   diff  -0.0006
+delay2                         base    2.0483   var    1.9114   diff  -0.1370
+cost2x                         base    1.9533   var    1.9353   diff  -0.0180
+sharpe_ex_best_year            base    1.2062   var    1.3640   diff  +0.1578
+halves_median                  base    1.8474   var    1.8412   diff  -0.0062
+halves_min                     base    1.4369   var    1.3172   diff  -0.1197
+halves_worst_dd                base   -0.1997   var   -0.1832   diff  +0.0165
+neigh_mean                     base    2.0308   var    2.0014   diff  -0.0293
+neigh_min                      base    1.8730   var    1.6927   diff  -0.1802
+neigh_worst_dd                 base   -0.2149   var   -0.2079   diff  +0.0071
+early                          base    1.8235   var    1.7610   diff  -0.0625
+h1_sharpe                      base    2.0741   var    1.9766   diff  -0.0975
+h2_sharpe                      base    2.2471   var    2.3494   diff  +0.1023
+top10_trade_share              base    0.6909   var    0.7098   diff  +0.0189
+stop_exit_share                base    0.3679   var    0.3523   diff  -0.0156
+null inc full                  base    0.4096   var    0.4511   diff  +0.0416
+null inc 2022-03-01..2022-12-31 base    0.7985   var    0.9346   diff  +0.1361
+null inc 2023-01-01..2023-09-30 base    0.0344   var   -0.0935   diff  -0.1279
+null inc 2023-10-01..2024-06-30 base    0.2087   var    0.5029   diff  +0.2942
+null worst period              base    0.0344   var   -0.0935   diff  -0.1279
+yearly ret base {'2022': 0.17720759896866412, '2023': 0.8254785643779583, '2024': 0.15915839973962842} sharpe {'2022': 1.1648688574614359, '2023': 3.7180304805496434, '2024': 1.2901503052150896}
+yearly ret var  {'2022': 0.16853952023776175, '2023': 0.7092648771997105, '2024': 0.2140195228651185} sharpe {'2022': 1.12298509857918, '2023': 3.4053349407221494, '2024': 1.6929043864799673}
+(412 s)

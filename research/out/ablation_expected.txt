@@ -1,0 +1,21 @@
+Expected value = equal-weight average over 4 execution scenarios (base, 1-step delay, 2-step delay, 2x cost); after costs
+
+task1 | E[Sharpe] | E[CAGR] | E[MaxDD] | worst-scenario Sharpe | worst DD
+submitted                           1.937    14.1%    -4.2%   1.50    -4.5%
+no 20-day SMA                       1.808    16.0%    -6.3%   1.36    -6.9%
+no 100-day SMA                      1.776    16.5%    -4.7%   1.40    -5.0%
+no up-day condition                 1.295    13.9%    -7.3%   0.59    -8.6%
+up-day only (no trend)              0.949    15.2%   -21.6%   0.67   -23.1%
+every night (no filter)             0.086     6.4%   -42.3%  -0.61   -51.1%
+
+task2 | E[Sharpe] | E[CAGR] | E[MaxDD] | worst-scenario Sharpe | worst DD
+no trailing stop                    2.156    53.3%   -18.9%   2.09   -20.5%
+no near-high entry check            2.069    47.7%   -16.3%   1.95   -18.1%
+submitted                           2.061    46.3%   -15.5%   1.95   -16.9%
+no volatility sizing                2.061    47.4%   -15.8%   1.99   -17.3%
+fill free cash (no vol sizing)      2.048    47.6%   -16.2%   1.90   -17.1%
+fill free cash (with vol sizing)    2.027    46.7%   -15.5%   1.94   -16.5%
+hold_rank 45                        2.024    45.2%   -15.5%   1.87   -16.5%
+no regime switch                    1.864    47.9%   -21.4%   1.67   -22.3%
+n_pos 12 (weight 8.3%)              1.855    41.0%   -17.3%   1.74   -19.1%
+n_pos 10 (weight 10%)               1.814    42.0%   -19.4%   1.70   -20.3%

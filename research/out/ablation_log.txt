@@ -35,3 +35,7 @@ n_pos 12 (weight 8.3%)             delay1  sharpe 1.744 cagr 0.391 dd -0.153 tra
 n_pos 12 (weight 8.3%)             delay2  sharpe 1.834 cagr 0.392 dd -0.165 trades 238  20s
 n_pos 12 (weight 8.3%)             cost2x  sharpe 1.836 cagr 0.406 dd -0.191 trades 249  19s
 hold_rank 45                       base    sharpe 2.221 cagr 0.505 dd -0.151 trades 230  20s
+hold_rank 45                       delay1  sharpe 1.918 cagr 0.425 dd -0.150 trades 228  21s
+hold_rank 45                       delay2  sharpe 1.869 cagr 0.410 dd -0.165 trades 223  19s
+hold_rank 45                       cost2x  sharpe 2.086 cagr 0.468 dd -0.156 trades 230  20s
+done

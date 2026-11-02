@@ -536,3 +536,41 @@ a modelling assumption.
 ## Lead decision (2026-11-02)
 - R1: cleared by audit, NOT adopted by user decision (exit would fill at the 09:15 auction print; D-007 realism kept). DECISIONS.md D-014.
 - Audit A1 disclosures added to report.pdf (section 3 and expectation sentences). task1.py and task2.py unchanged: Sharpe 2.356 / 2.117 re-confirmed.
+
+## Loop 11 (2026-11-02): ablation for CAGR (research/ablation.py, research/out/ablation.json)
+Goal set by the user: raise CAGR without hurting Sharpe or drawdown. Each variant removes or changes ONE component;
+all numbers after costs from the unmodified harness. d1/d2 = 1/2-step fill delay Sharpe, c2 = 2x cost Sharpe.
+
+| Task 1 variant | Sharpe | CAGR | Max DD | Trades | d1 | d2 | c2 |
+|---|---|---|---|---|---|---|---|
+| submitted | 2.356 | 16.1% | -4.1% | 314 | 2.18 | 1.72 | 1.50 |
+| no up-day condition | 1.733 | 16.9% | -7.3% | 608 | 1.64 | 1.22 | 0.59 |
+| no 20-day SMA | 2.187 | 18.2% | -6.2% | 390 | 2.05 | 1.64 | 1.36 |
+| no 100-day SMA | 2.200 | 19.1% | -4.4% | 398 | 2.00 | 1.51 | 1.40 |
+| up-day only (no trend) | 1.323 | 19.0% | -20.7% | 544 | 1.03 | 0.78 | 0.67 |
+| every night (no filter) | 0.350 | 10.1% | -40.8% | 1184 | 0.32 | 0.29 | -0.61 |
+
+| Task 2 variant | Sharpe | CAGR | Max DD | Trades | d1 | d2 | c2 | Sharpe ex-2023 | Turnover/yr |
+|---|---|---|---|---|---|---|---|---|---|
+| submitted | 2.117 | 48.1% | -16.3% | 299 | 2.13 | 2.05 | 1.95 | 1.21 | 16.8x |
+| no volatility sizing | 2.152 | 50.0% | -16.6% | 299 | 2.08 | 2.02 | 1.99 | 1.31 | 17.2x |
+| fill free cash (with vol sizing) | 2.104 | 49.2% | -15.9% | 297 | 2.11 | 1.95 | 1.94 | 1.28 | 17.1x |
+| fill free cash (no vol sizing) | 2.184 | 51.5% | -16.2% | 295 | 2.08 | 1.90 | 2.02 | 1.44 | 17.1x |
+| no near-high entry check | 2.207 | 52.3% | -17.4% | 299 | 2.08 | 1.95 | 2.04 | 1.37 | 16.8x |
+| no trailing stop | 2.198 | 53.6% | -20.0% | 213 | 2.11 | 2.23 | 2.09 | 1.35 | 11.5x |
+| no regime switch | 1.828 | 47.1% | -21.4% | 354 | 1.95 | 2.02 | 1.67 | 1.13 | 18.6x |
+| n_pos 10 (weight 10%) | 1.860 | 44.2% | -19.7% | 211 | 1.73 | 1.97 | 1.70 | 0.98 | 17.6x |
+| n_pos 12 (weight 8.3%) | 2.006 | 45.3% | -18.5% | 249 | 1.74 | 1.83 | 1.84 | 1.28 | 17.3x |
+| hold_rank 45 | 2.221 | 50.5% | -15.1% | 230 | 1.92 | 1.87 | 2.09 | 1.50 | 13.3x |
+
+Findings:
+- Task 1 CAGR is structurally capped: every removal adds nights whose net edge is about zero; CAGR rises at most 3
+  points (no 100-day SMA: 19.1%) and costs Sharpe 0.16, 2-bar delay -0.21 and 2x cost -0.10 (fails rule v3).
+- Task 2 is already about 96% invested whenever the regime is on; the 75% average is regime cash. "Fill free cash"
+  therefore adds little (+1.1 to +3.4 CAGR points) and the 2-day delay worsens by up to 0.15.
+- Regime switch, 15 names and the trailing stop all earn their place (removing each lowers Sharpe or deepens DD).
+- hold_rank 45 looks best on base numbers but loses 0.21 / 0.18 Sharpe at 1 / 2-day delay (fails rule v3) and is
+  the best cell of a grid already searched: rejected.
+- Only clean CAGR candidate: drop volatility sizing (+1.9 CAGR points, Sharpe +0.035, DD -0.3 pts, all robustness
+  measures within 0.05). It was rejected in loop 6 (T2-L6b) on worst-period fair-null skill -0.04 vs +0.03, a gap
+  the audit later showed is within seed noise (about 0.15). Decision left to the user.

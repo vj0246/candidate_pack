@@ -23,3 +23,7 @@ no trailing stop                   delay1  sharpe 2.112 cagr 0.537 dd -0.179 tra
 no trailing stop                   delay2  sharpe 2.228 cagr 0.558 dd -0.172 trades 209  18s
 no trailing stop                   cost2x  sharpe 2.087 cagr 0.501 dd -0.205 trades 213  19s
 no regime switch                   base    sharpe 1.828 cagr 0.471 dd -0.214 trades 354  21s
+no regime switch                   delay1  sharpe 1.947 cagr 0.506 dd -0.210 trades 339  21s
+no regime switch                   delay2  sharpe 2.016 cagr 0.519 dd -0.210 trades 343  20s
+no regime switch                   cost2x  sharpe 1.666 cagr 0.420 dd -0.223 trades 354  20s
+n_pos 10 (weight 10%)              base    sharpe 1.860 cagr 0.442 dd -0.197 trades 211  20s

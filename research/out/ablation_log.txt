@@ -1,1 +1,5 @@
 submitted                          base    sharpe 2.117 cagr 0.481 dd -0.163 trades 299  20s
+submitted                          delay1  sharpe 2.126 cagr 0.484 dd -0.145 trades 286  19s
+submitted                          delay2  sharpe 2.048 cagr 0.450 dd -0.144 trades 287  19s
+submitted                          cost2x  sharpe 1.953 cagr 0.436 dd -0.169 trades 299  19s
+no volatility sizing               base    sharpe 2.152 cagr 0.500 dd -0.166 trades 299  17s

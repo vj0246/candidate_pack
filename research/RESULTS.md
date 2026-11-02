@@ -286,3 +286,110 @@ wants to revisit it, it needs an a priori case and an audit, not a rule exceptio
 
 Loop 10 stop: 4 consecutive Task 2 failures (R2 to R5), stop rule (c); Task 1 parked by the coordinator. Five
 trials in loop 10: one pass (R1, Task 1, pending audit), four fails (Task 2).
+
+### R6 [T1] Intraday short sleeve on downtrend days when the morning gap fails — trial 6
+- Pre-registered 2026-11-02, before any run. Source: coordinator, from the reviewed external note
+  (research/review_external_research.md; the note itself was not read, and no 2024-2026 narrative informed this).
+  Baseline: task1.py (not R1).
+- Hypothesis: on Nifty the session (open to close) loses on average (D-007: about -10 bp a day; -9.5 bp even in
+  uptrends). On days already in a downtrend, where the 09:15 bar also closes below its own open (the opening move
+  is failing), the intraday drift should be negative enough to pay a 5 bp round trip. Shorting only intraday avoids
+  the overnight gap that killed the overnight shorts (failed_ideas T1 #2).
+- Rationale (India): the overnight premium and intraday give-back are documented on our dev data. On downtrend days,
+  domestic institutions sell into the session and FII futures hedging adds intraday pressure, while retail dip-buying
+  happens at the open. A failing first bar marks days on which the opening bid did not hold.
+- Rule change: keep the long overnight leg exactly. Add: at the t_out decision bar (first bar at or after 09:15),
+  after the long exit, if close < both completed-day SMAs (n_fast, n_slow) and close < that bar's open, go -1 (fill
+  09:30 open). Cover with a flat decision on the first bar at or after 15:00 (fill 15:15 open). At the 14:30 entry
+  decision a short is kept unless the long condition holds (then flip to +1). New structural constant SHORT_COVER =
+  15:00 (the second-to-last bar, so the cover fills before the close); no new parameter. Short sessions without a
+  15:00 bar: the short is covered at the next t_out decision (fill 09:30); counted and reported.
+- Expected effect: more trades (each short day is one round trip) and higher cost drag; delay-sensitive (a 2-bar delay
+  covers at the next day's open); may lower Sharpe through added variance.
+- Pass criterion: rule v3 = rule v1 vs task1.py (wf_oos and neigh_mean each +0.05; cost2x not down > 0.05; delay2
+  not down > 0.10; year_min not lower) AND no robustness measure (delay1, delay2, cost2x, best year removed, worst
+  neighbour) worse by > 0.1. The short sleeve's own stats (trades, gross and net bp per trade, hit rate, by year)
+  are reported separately.
+
+#### R6 results (2026-11-02; variant `research/variants/t1_R6_shortsleeve.py`; raw `research/out/r10_t1_t1_R6_shortsleeve.json`)
+Official harness: Sharpe 0.437, CAGR 10.45%, max DD -18.25%, 418 trades (86.6/yr), win rate 61.0%, avg trade +0.07%,
+turnover 173x/yr, time in market 12.3% of bars; look-ahead check OK. Year returns 2017-Jan 2022: 4.1 / 11.1 / 0.5 /
+20.4 / 15.6 / -0.0%.
+
+| After costs | task1.py | R6 | diff |
+|---|---|---|---|
+| Sharpe | 2.356 | 0.437 | -1.92 |
+| CAGR | 16.06% | 10.45% | -5.6 pts |
+| Max DD | -4.14% | -18.25% | -14.1 pts |
+| Trades (per yr) | 314 (65) | 418 (87) | +104 |
+| Turnover /yr / cost drag (CAGR pts) | 130x / 3.99 | 173x / 5.04 | |
+| **wf_oos** | 2.08 | 0.48 | **-1.60** |
+| **neigh_mean** (worst) | 2.26 (1.75) | 0.56 (0.40) | **-1.71** |
+| **cost2x** | 1.50 | 0.02 | **-1.48** |
+| delay1 / **delay2** | 2.18 / 1.72 | 0.45 / 0.69 | -1.72 / **-1.03** |
+| **year_min** | 0.15 (2017) | -0.66 (2019) | **-0.81** |
+| Best year (2020) removed | 1.56 | 0.34 | -1.23 |
+| Year Sharpe 2017-2021 | 0.15 / 2.09 / 1.26 / 4.68 / 2.19 | -0.20 / 0.82 / -0.66 / 0.72 / 1.57 | |
+
+Short sleeve on its own (104 trades, 21.5/yr; 0 held overnight; entry 09:30 open, cover 15:15 open):
+gross -16.6 bp per trade, net -21.6 bp (t -0.99), hit rate 49% after costs. By year (n, gross / net bp per trade):
+2017 1, -54 / -59; 2018 33, +5.0 / -0.0; 2019 32, -24 / -29; 2020 26, -30 / -35 (hit 62%, so the losses are rare
+large rebounds); 2021 8, -24 / -29; Jan 2022 4, -28 / -33. Sleeve-only backtest: Sharpe -0.44, DD -18.3%. It does not
+pay its 5 bp round trip; it does not even have a positive gross edge in any year except 2018.
+
+**Verdict: FAIL under rule v3**: every rule v1 test fails by a wide margin. Why: the unconditional intraday give-back
+does not carry over to days on which the downtrend and a failing 09:15 bar have already shown themselves. From the
+09:30 open the rest of those sessions drifted up on average (mean reversion after a weak open), and the
+largest losses came on sharp short-covering rebounds in 2019-2020. Trial counter: 6.
+
+### R7 [T2] Frog-in-the-Pan entry filter: more up days than down days over the shortest horizon — trial 7
+- Pre-registered 2026-11-02, before any run. Source: coordinator, from the reviewed external note (not read).
+  Baseline: task2.py.
+- Hypothesis (Da, Gurun and Warachka 2014): momentum built from many small moves ("continuous information") persists
+  more than momentum built from a few large jumps ("discrete information"), because investors under-react to
+  information arriving in small amounts. A new buy should come from a continuous winner: more up days than down days
+  over the last min(horizons) = 63 trading days.
+- Rationale (India): Indian small and mid cap momentum is often jump-driven (results surprises, order wins, operator
+  moves, block deals) and such jumps attract attention and revert. The weak prior is noted: Indian evidence on
+  continuous-information momentum is thin.
+- Rule change: a new buy additionally requires (# days with close-to-close return > 0) > (# days with return < 0)
+  over the last 63 daily returns, from last traded prices up to t. Holds, sells, stops, sizing and regime unchanged.
+  No new parameter or constant.
+- Expected effect: a few top-ranked jump names are skipped and the next eligible name is bought instead; trades and
+  turnover roughly unchanged; it may reduce the fast-fade short holds if those were jump names.
+- Pass criterion: rule v3 = rule v2 (Sharpe >= 1.9, DD better than -25%, worst-period fair-null skill >= +0.084)
+  AND no robustness measure (1/2-day delay, 2x cost, best year removed, worst half-universe, worst neighbour) worse
+  by > 0.1.
+
+#### R7 results (2026-11-02; variant `research/variants/t2_R7_fip.py`; log `research/out/r10_t2_R7_log.txt`, raw `research/out/r10_t2_t2_R7_fip.json`)
+Official harness: Sharpe 2.030, CAGR 44.40%, max DD -16.77%, 301 trades (130/yr), win rate 49.5%, avg trade +4.58%,
+avg hold 21.0 days, time in market 74.8%, turnover 17.0x/yr. Year returns 2022 / 2023 / H1 2024: 15.9% / 73.8% / 16.6%.
+
+| After costs | task2.py | R7 | diff |
+|---|---|---|---|
+| Sharpe | 2.117 | 2.030 | -0.09 |
+| CAGR | 48.09% | 44.40% | -3.69 pts |
+| Max DD | -16.31% | -16.77% | -0.46 pts |
+| Trades (per yr) | 299 (129) | 301 (130) | +2 |
+| Held <= 5 days (avg ret) | 55 (-4.4%) | 54 (-4.3%) | -1 |
+| Turnover /yr / cost drag (CAGR pts) | 16.8x / 4.66 | 17.0x / 4.70 | |
+| 1-day / 2-day delay | 2.13 / 2.05 | 2.08 / 2.09 | -0.04 / +0.04 |
+| 2x cost | 1.95 | 1.86 | -0.09 |
+| Best year (2023) removed | 1.21 | 1.20 | -0.00 |
+| Half-universes median / worst | 1.85 / 1.44 | 1.81 / 1.41 | -0.04 / -0.02 |
+| Neighbours mean / worst | 2.03 / 1.87 | 1.91 / 1.69 | -0.12 / **-0.18** |
+| Early-liquid universe | 1.82 | 1.77 | -0.05 |
+| Year Sharpe 2022 / 2023 / 2024 | 1.16 / 3.72 / 1.29 | 1.09 / 3.45 / 1.37 | |
+| Fair-null skill full | +0.41 | +0.28 | -0.13 |
+| Mar-Dec 2022 / Jan-Sep 2023 / Oct 2023-Jun 2024 | +0.80 / +0.03 / +0.21 | +0.65 / -0.02 / +0.02 | |
+| **Worst-period skill** (v2: >= +0.084) | +0.034 | **-0.016** | -0.05 |
+| Trades actual / null median | 299 / 239 | 301 / 204 | |
+
+**Verdict: FAIL under rule v3**: the primary fails (worst-period skill -0.02; Sharpe and DD pass), and the worst
+neighbour falls by 0.18. Skill is lower in all three periods. Trades and short holds are unchanged, so the filter
+does not touch the churn. It swaps some top-ranked jump-driven winners for the next name, and in this sample those
+jump winners kept going: no evidence that discrete-information momentum reverts in Indian mid caps over 2022-2024.
+Trial counter: 7.
+
+Loop 10 closed (coordinator: stop after R6 and R7). Seven trials: R1 (T1) PASS pending audit and the user's
+realism decision; R2-R7 FAIL.

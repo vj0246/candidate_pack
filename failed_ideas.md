@@ -37,6 +37,11 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
 9. **Going flat in high-volatility nights** (loop 7, Kelly / mean-variance reasoning). A state adds Sharpe only if
    its mean/variance beats the strategy's; per-night mean/variance by volatility tercile was 0.0044 / 0.0035 / 0.0040
    against 0.0040 overall, so no volatility state is worth dropping. Rejected without a backtest.
+10. **Intraday short sleeve** (loop 10, R6: on downtrend days when the 09:15 bar closes below its open, short from the
+    09:30 open to the 15:15 open, on top of the long overnight leg). Sharpe fell from 2.36 to 0.44 and drawdown from
+    -4.1% to -18.3%. The 104 shorts lost 16.6 bp each before costs and 21.6 bp after (hit rate 49%), positive gross
+    only in 2018. After a weak open in a downtrend the rest of the session tends to rebound, and short-covering
+    rallies produced the large losses.
 
 ## Task 2
 
@@ -117,3 +122,8 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
     random benchmark in the weakest period rose only +0.02 (below our +0.05 materiality bar). 67% of the gain came
     from two small caps (ELECTCAST, CUPID), and names liquid at the window start gained nothing. It is a bet on
     late-bloomer small caps, the survivorship-exposed segment, held below our own tradability floor.
+
+23. **Frog-in-the-Pan entry filter** (loop 10, R7, after Da, Gurun and Warachka 2014: buy only names with more up days
+    than down days over the last 63 days). Sharpe 2.03 vs 2.12, the worst neighbouring setting fell from 1.87 to
+    1.69, and the skill over the fair random benchmark was lower in every period (-0.02 in Jan-Sep 2023). Trades and
+    short holds were unchanged. In this sample the jump-driven winners it skips kept winning.

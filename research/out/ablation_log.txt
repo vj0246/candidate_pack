@@ -15,3 +15,7 @@ fill free cash (no vol sizing)     delay1  sharpe 2.084 cagr 0.495 dd -0.148 tra
 fill free cash (no vol sizing)     delay2  sharpe 1.905 cagr 0.426 dd -0.171 trades 286  17s
 fill free cash (no vol sizing)     cost2x  sharpe 2.020 cagr 0.468 dd -0.169 trades 295  18s
 no near-high entry check           base    sharpe 2.207 cagr 0.523 dd -0.174 trades 299  20s
+no near-high entry check           delay1  sharpe 2.079 cagr 0.482 dd -0.144 trades 292  21s
+no near-high entry check           delay2  sharpe 1.946 cagr 0.430 dd -0.153 trades 286  20s
+no near-high entry check           cost2x  sharpe 2.043 cagr 0.475 dd -0.181 trades 299  20s
+no trailing stop                   base    sharpe 2.198 cagr 0.536 dd -0.200 trades 213  19s

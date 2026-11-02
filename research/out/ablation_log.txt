@@ -19,3 +19,7 @@ no near-high entry check           delay1  sharpe 2.079 cagr 0.482 dd -0.144 tra
 no near-high entry check           delay2  sharpe 1.946 cagr 0.430 dd -0.153 trades 286  20s
 no near-high entry check           cost2x  sharpe 2.043 cagr 0.475 dd -0.181 trades 299  20s
 no trailing stop                   base    sharpe 2.198 cagr 0.536 dd -0.200 trades 213  19s
+no trailing stop                   delay1  sharpe 2.112 cagr 0.537 dd -0.179 trades 211  18s
+no trailing stop                   delay2  sharpe 2.228 cagr 0.558 dd -0.172 trades 209  18s
+no trailing stop                   cost2x  sharpe 2.087 cagr 0.501 dd -0.205 trades 213  19s
+no regime switch                   base    sharpe 1.828 cagr 0.471 dd -0.214 trades 354  21s

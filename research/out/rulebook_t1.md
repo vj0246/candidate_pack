@@ -20,7 +20,7 @@
 | T8 | odd sessions (Saturday split, evening Muhurat, 1-bar day, missing 14:30 bar) run cleanly and leave history unchanged | PASS | 83 synthetic bars appended; values [0.0] |
 | T9 | train + hidden files concatenated by the harness loader: train positions unchanged | PASS | load_bars(train, synthetic) -> 29886 bars |
 | T10 | deterministic: two runs identical | PASS | identical |
-| T11 | runtime well under 10 minutes (email rule 3) | PASS | positions() 0.02 s on 29803 bars |
+| T11 | runtime well under 10 minutes (email rule 3) | PASS | positions() 0.05 s on 29803 bars |
 | T12 | accounting reconciles: each harness round trip equals open(entry) -> open(exit) less 2 x 0.025% | PASS | 314 trades, max abs diff 6.7e-16 |
 | T13 | required stress result computed: 1-bar delay (email) | PASS | Sharpe 2.18, CAGR 15.3%, DD -3.8% |
 | T13 | required stress result computed: 2-bar delay (email) | PASS | Sharpe 1.72, CAGR 12.9%, DD -4.2% |

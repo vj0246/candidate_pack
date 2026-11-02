@@ -151,6 +151,18 @@ One entry per decision: what, alternatives, evidence. Newest last.
   and was rejected in loop 6; re-adopting it after seeing results would add a forking-paths disclosure for no
   reliable gain. One sentence on the ablation added to report.pdf section 3.
 
+## D-016 Verification A2 fixes (2026-11-02)
+- **Source:** research/audit/A2_explainability.md (rule-by-rule and explainability check; no breach, no look-ahead).
+- **task2.py (no behaviour change, verified 2.117 / -16.31% / 299 trades):** the history window now extends when a
+  lookback exceeds 260 rows (previously regime_days >= 260 would have been silently cut, a live-coding trap); the
+  factor count is a named constant N_FACTORS = 3.
+- **N_FACTORS is a 7th tried setting** (1 vs 3 compared), so the report lists it with a sensitivity check (email rule 2):
+  1 factor 2.196, 2 factors 2.256, 3 factors 2.117 (submitted, lowest), 5 factors 2.194 (research/factor_sensitivity.py).
+- **report.pdf:** clean holdout numbers (0.94 / 1.02) stated; vol-sizing sentence matches the ablation; correct
+  parameter counts and full list of untuned constants; EW baseline versions labelled; corporate-action cost (-4.2% of
+  equity for a synthetic -50% day on one holding); unsourced capacity claim relabelled as judgement.
+- **failed_ideas.md T2 #11** cross-referenced to the submitted blend (#13, D-012).
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

@@ -104,7 +104,7 @@ def main(name):
     story.append(Spacer(1, 3))
     story.append(P(bold('How we guarded against overfitting.') + ' Before any research we locked a holdout: Task 1 bars from '
                    '2021-01-01 on; Task 2 dates from 2023-10-01 on, and Task 2 development used only a random half of the '
-                   'symbols. The loaders refused to return locked data; we unlocked once. ' + bold('Disclosure:') + ' Task 2 then '
+                   'symbols. The loaders refused to return locked data; we unlocked once. ' + bold('Disclosure:') + ' On the locked holdout alone the designs as frozen then scored Sharpe 0.94 (Task 1, 2021 to Jan 2022) and 1.02 (Task 2, Oct 2023 to Jun 2024): our only clean out-of-sample numbers. On the full window Task 2 then '
                    'scored Sharpe 1.64 (DD -24.1%). Afterwards we made one pre-registered fix, ran improvement loops under '
                    'acceptance rules written down in advance, and had independent reviewer agents audit every file for '
                    'look-ahead and stress-test every result. One review showed that our own random-pick benchmark was invalid '
@@ -209,8 +209,7 @@ def main(name):
                    'factors (principal components) of eligible names, scaled by its volatility. (3) Hold while ranked in the top 30; fill free slots with top-15 names trading within 15% of '
                    'their 63-day high. Daily evaluation with this rank buffer removes the dependence on which weekday we '
                    'rebalance (Hoffstein, Faber and Braun on rebalance timing luck). (4) New-buy weight 1/15, scaled down when '
-                   'the top-15 basket is more volatile than usual (Barroso and Santa-Clara 2015; worth only about +0.03 '
-                   'Sharpe here). (5) A daily stop-sell 15% below the highest close since entry.'))
+                   'the top-15 basket is more volatile than usual (Barroso and Santa-Clara 2015; in-sample, removing it changes Sharpe by +0.04, i.e. within noise; kept as crash insurance). (5) A daily stop-sell 15% below the highest close since entry.'))
     story.append(P(bold('How we got here (disclosed).') + ' Original design: 1.64 / -24.1% after the unlock, from a stop-out / '
                    'buy-back loop in the Feb-Mar 2024 cluster sell-off; fixed by refusing to buy names more than 15% below '
                    'their 63-day high (1.98 / -19.5%). Loops then moved to residual momentum (1.94), and, after the review, '
@@ -267,7 +266,8 @@ def main(name):
                    'return (CAGR %s) more than Sharpe. It breaks if (1) that leadership does not repeat: 2022 earned Sharpe '
                    '%.2f and without 2023 the Sharpe is %.2f; (2) a few big winners do not appear (top 10 trades = %.0f%% of '
                    'trade P&amp;L); (3) survivorship flatters us (section 4); (4) stops are gapped through on event days; '
-                   '(5) size grows: 0.2%% a side looks credible only to about Rs 10 crore of capital.' % (
+                   '(5) size grows: in our judgement 0.2%% a side is credible only for small capital in mid and small caps; (6) a held name '
+                   'has an unadjusted corporate-action drop: a synthetic -50%% day on one holding cost 4.2%% of equity.' % (
                        eb['sharpe'], pct(eb['cagr']), pct(eb['max_dd']), pct(f2['cagr']), T2['yearly_sharpe']['2022'],
                        T2['sharpe_without_best_year'], 100 * T2['top10_share_of_trade_pnl'])))
 
@@ -317,7 +317,7 @@ def main(name):
                    'trials with trial dispersion taken from the random-pick benchmark: Task 1 %.2f to %.2f (probability of '
                    'beating the best of that many skill-free trials at least %.2f); Task 2 %.2f to %.2f (%.2f to %.2f), or %.2f to %.2f if the dispersion '
                    'is taken from the parameter grid instead. Against the equal-weight liquid universe with the same regime '
-                   'switch, Task 2\'s alpha has t = %.2f. Task 2 is concentrated in time and names: %.0f%% of its log return '
+                   'switch (the audit\'s version, with one day less signal lag than section 2, Sharpe %.2f), Task 2\'s alpha has t = %.2f. Task 2 is concentrated in time and names: %.0f%% of its log return '
                    'came from April 2023 on (Sharpe %.2f before), and its top 5 names made %.0f%% of summed trade return. '
                    'Task 1 earned %.0f%% of its profit in 2020 (Sharpe %.2f over 2017-2019). Rules v2 and v3 were written '
                    'after seeing candidate results, and a final loop tested 7 further pre-registered ideas (logged in '
@@ -328,7 +328,7 @@ def main(name):
                    'which we did not adopt because that gain is within noise.' % (
                        d1(200)['deflated_sr_ann'], d1(30)['deflated_sr_ann'], d1(200)['dsr'],
                        d2(200)['deflated_sr_ann'], d2(30)['deflated_sr_ann'], d2(200)['dsr'], d2(30)['dsr'],
-                       g2(200)['deflated_sr_ann'], g2(30)['deflated_sr_ann'], eb2['alpha_t'],
+                       g2(200)['deflated_sr_ann'], g2(30)['deflated_sr_ann'], eb2['sharpe'], eb2['alpha_t'],
                        100 * A2['logret_share_2023-04_on'], A2['sharpe_before_2023-04'], 100 * A2['top5_symbol_share'],
                        100 * A1['share_2020'], A1['sharpe_2017_2019'], R1['official']['sharpe']), small))
 
@@ -339,7 +339,7 @@ def main(name):
         ['1', 'n_fast = 20 days', '5, 10, 20, 40, 50, 100', 'middle of a plateau (Sharpe 1.64 to 1.95 on development)'],
         ['1', 'n_slow = 100 days', 'none, 50, 100, 200', 'prior from the gap study (premium insignificant below the 100-day average); 50 scored higher'],
         ['1', 't_in = 14:30', '14:00, 14:30, 14:45, 15:00', 'latest time that survives a 2-bar delay'],
-        ['1', 't_out = 09:15', '09:15, 09:45, 10:15', 'first bar after the opening auction (plus a fixed up-day condition, no parameter)'],
+        ['1', 't_out = 09:15', '09:15, 09:30, 09:45, 10:00, 10:15', 'first bar after the opening auction (plus a fixed up-day condition, no parameter)'],
         ['2', 'n_pos = 15', '10, 12, 15', 'diversification; lowest drawdown'],
         ['2', 'horizons = 63/126/189', '{63}, {126}, {189}, all three', 'averaging avoids picking one lookback'],
         ['2', 'hold_rank = 30', '10, 15, 20, 30, 45', '2x n_pos buffer; 1x doubled turnover'],
@@ -347,13 +347,19 @@ def main(name):
         ['2', 'trail_stop = 0.15', 'off, 0.10, 0.12, 0.15, 0.20', 'plateau 0.15 to 0.20; 0.10 whipsaws'],
         ['2', 'rebalance = daily', 'monthly, weekly, daily', 'daily removes weekday timing luck; monthly scores %.2f on the final model' % T2['monthly_rebalance'][0]],
     ], [0.9 * cm, 3.6 * cm, 4.6 * cm, 8.4 * cm]))
-    story.append(P('Six tunable parameters per task, all in PARAMS. Untuned constants: the Rs 10 crore liquidity line (from the README) '
-                   'and the 35% artifact threshold. Task 1 never assumes 25 bars a day. Structural alternatives we '
-                   'tried and rejected (long-short trend, breakout entries, soft regime, volatility-adjusted scores, factor-momentum regime, inverse-volatility weights and more) are in '
-                   'failed_ideas.md. Also compared rather than tuned: residual against the market only or against 3 statistical factors, the score mix '
-                   '(raw, residual, blend) and volatility sizing on or off; they are listed in LOOPS.md with their numbers. Ties in the score are broken '
-                   'by the 189-day return, so results do not depend on ticker order. Details in '
-                   'failed_ideas.md with their numbers.', small))
+    FS = json.load(open(os.path.join(OUT, 'factor_sensitivity.json')))
+    story.append(P(('Task 1 has 4 tunable parameters and Task 2 has 6, all in PARAMS. ' + bold('A 7th tried setting (Task 2):') +
+                   ' the number of statistical factors removed for residual momentum (N_FACTORS = 3 in the code) was compared '
+                   'at 1 and 3, so by the README it counts as tuned; sensitivity on the final model: 1 factor %.2f / %s, 2 factors '
+                   '%.2f / %s, 3 factors %.2f / %s (submitted, the lowest of the four), 5 factors %.2f / %s (Sharpe / max DD). '
+                   'Untuned constants (one value only): the Rs 10 crore liquidity line (from the README), the 35%% artifact '
+                   'threshold, the 20%% return clip, the 126-day basket-volatility window, 21 days minimum for the regime, '
+                   'at least 10 eligible names, and the 260-row history window (extended automatically for longer lookbacks). '
+                   'Also compared, with numbers in LOOPS.md: the score mix (raw, residual, blend) and volatility sizing on or off. '
+                   'Task 1 never assumes 25 bars a day. Ties in the score are broken by the 189-day return, so results do not '
+                   'depend on ticker order. Rejected structural alternatives are in failed_ideas.md with their numbers.') % (
+                       FS['1']['sharpe'], pct(FS['1']['max_dd']), FS['2']['sharpe'], pct(FS['2']['max_dd']),
+                       FS['3']['sharpe'], pct(FS['3']['max_dd']), FS['5']['sharpe'], pct(FS['5']['max_dd'])), small))
     sv = T2['survivorship_liquid_at_start']
     story.append(P((bold('Survivorship bias (Task 2).') + ' The universe is the set of names liquid in October 2026, so stocks '
                    'that were liquid in 2022 to 2024 but later delisted, merged or dried up are missing, and stocks that became '

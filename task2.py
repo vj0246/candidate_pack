@@ -58,7 +58,8 @@ PARAMS = {
 LIQ_MIN = 1e8           # Rs 10 crore median traded value: the README's liquidity definition (not tuned)
 MAX_DAY_MOVE = 0.35     # above NSE's 20% band, so a corporate-action or data artifact (not tuned)
 VOL_DAYS = 126          # basket volatility window, 6 months as in Barroso and Santa-Clara (not tuned)
-TAIL = 260              # rows of history used: longest horizon + margin
+TAIL = 260              # rows of history used: longest horizon + margin (extended automatically for longer lookbacks)
+N_FACTORS = 3           # statistical factors removed for residual momentum; 1 and 3 were compared (report: sensitivity)
 MIN_REGIME_DAYS = 21    # with short history the regime uses what exists, but at least one month (not tuned)
 
 
@@ -101,9 +102,9 @@ def _scores(close, volume, horizons):
         return pd.Series(dtype=float)
     # residual returns: strip the top 3 statistical factors (principal components of eligible names' returns)
     R = r.to_numpy(); X = R - R.mean(axis=0)
-    W = np.linalg.svd(X, full_matrices=False)[2][:3].T            # N x 3 loadings
+    W = np.linalg.svd(X, full_matrices=False)[2][:N_FACTORS].T    # N x k loadings
     F = R @ W; Fd = F - F.mean(axis=0)
-    B = np.linalg.lstsq(Fd, X, rcond=None)[0]                     # 3 x N exposures
+    B = np.linalg.lstsq(Fd, X, rcond=None)[0]                     # k x N exposures
     resid = pd.DataFrame(R - F @ B, index=r.index, columns=r.columns)
     sd = resid.std().replace(0.0, np.nan)
     score = pd.concat([resid.iloc[-h:].sum() / (sd * np.sqrt(h)) for h in hs], axis=1)
@@ -124,7 +125,8 @@ def _basket_vol_scale(close, top, state):
 
 
 def orders(date, hist, portfolio, params, state):
-    close = hist['close'].iloc[-TAIL:]
+    tail = max(TAIL, max(params['horizons']) + 1, params['regime_days'] + 1)   # never silently cut a lookback
+    close = hist['close'].iloc[-tail:]
     held = portfolio['positions']
 
     if not _risk_on(close, params['regime_days']):
@@ -132,7 +134,7 @@ def orders(date, hist, portfolio, params, state):
 
     out, sells = [], set()
     if _is_rebalance_day(close.index, params['rebalance']):
-        rank = _scores(close, hist['volume'].iloc[-TAIL:], params['horizons']).rank(ascending=False, method='first')
+        rank = _scores(close, hist['volume'].iloc[-tail:], params['horizons']).rank(ascending=False, method='first')
         top = list(rank[rank <= params['n_pos']].index)
         # no valid ranking (too few eligible names): keep holdings, rely on the regime and the stops
         sells = {s for s in held if rank.get(s, np.inf) > params['hold_rank']} if len(rank) else set()

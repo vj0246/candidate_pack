@@ -33,7 +33,15 @@ Both strategies are final unless something beats them under rule v3. Rule book: 
 | `task1.py` | 2.356 | -4.14% | 16.06% | 314 (65/yr) | 1.50 | 2.18 / 1.72 | [1.41, 3.26] | Sharpe > 1.0, DD > -15% |
 | `task2.py` | 2.117 | -16.31% | 48.09% | 299 (129/yr) | 1.95 | 2.13 / 2.05 | [0.88, 3.51] | Sharpe > 1.9, DD > -25% |
 
-Honest expectation on new data (judgement): T1 about 1 to 1.5. Earlier skeptics put an earlier T2 at about 1.0 to 1.4.
+Honest expectation on new data (final audit A1, 2026-11-02): T1 about 1.0 (0.6 to 1.3); T2 about 0.7 (0.3 to 1.1),
+DD near -25% plausible. Only clean out-of-sample numbers: T1 frozen design 0.94 on 2021; T2 frozen design 1.02 on
+Oct 2023 to Jun 2024.
+
+Update 2026-11-02 (cloud session): loops 10 and 11 done, no strategy change (D-014, D-015). Audit A1 and verification
+A2 (research/audit/) found no look-ahead or rule breach; report.pdf now discloses deflated Sharpe, the clean holdout
+numbers, N_FACTORS as a 7th tried setting with sensitivity, and the ablation. task2.py gained a no-behaviour-change
+fix (history window extends for longer lookbacks; N_FACTORS named). Results unchanged: 2.356 / 2.117. Work is on
+branch claude/research-continuation-2fn90x (builds on dev).
 
 ### Remaining
 1. User builds the zip: `python research/make_zip.py "<name>"` (task1.py, task2.py, report.pdf, failed_ideas.md,
@@ -66,7 +74,7 @@ Scored metric: the harness Sharpe and max DD, after all costs. Hidden data count
 - The locked holdout (T1 2021+, T2 Oct 2023+) is spent. All later changes are disclosed as holdout-informed.
 
 ## What has been tried (detail in failed_ideas.md, LOOPS.md)
-- Loops 0 to 9 complete. T1 has 9 failed ideas, T2 has 18.
+- Loops 0 to 11 complete. T1 has 10 failed ideas, T2 has 23 (failed_ideas.md).
 - Costs: T1 Sharpe gross 3.18, 1bp 2.85, 2.5bp 2.36, 3.75bp 1.93, 5bp 1.50, 7.5bp 0.61. T2 gross 2.28, 10bp 2.20,
   20bp 2.12, 40bp 1.95, 60bp 1.79; drag 4.7 CAGR points.
 - T1 up-day condition halved trades (2x cost Sharpe 0.59 to 1.50). All strength terciles net positive (t 2 to 4), so

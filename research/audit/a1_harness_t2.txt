@@ -1,0 +1,20 @@
+Task 2: task2.py  params={'n_pos': 15, 'horizons': (63, 126, 189), 'hold_rank': 30, 'regime_days': 100, 'trail_stop': 0.15, 'rebalance': 'daily'}  (backtest took 22.1s)
+
+Task 2 stats, 2022-03-02 to 2024-06-28 (cost 0.2%/side, max 15 names, 15% each)
+-------------------------------------------------------------------------------
+cagr             48.09%
+total_return     149.10%
+max_dd           -16.31%
+sharpe           2.117
+calmar           2.948
+years            2.324
+trades           299
+win_rate         49.16%
+avg_trade        4.86%
+time_in_market   74.97%
+avg_hold_days    21.301
+turnover_per_yr  16.846
+year-wise return:
+   2022    17.72%
+   2023    82.55%
+   2024    15.92%

@@ -532,3 +532,7 @@ a modelling assumption.
   survivorship-exposed). Its rule-v2 margin (+0.02) is inside the seed noise documented in H2, as are all R2-R5
   margins.
 - R3, R4, R6, R7: not re-run (FAIL, no adoption pending).
+
+## Lead decision (2026-11-02)
+- R1: cleared by audit, NOT adopted by user decision (exit would fill at the 09:15 auction print; D-007 realism kept). DECISIONS.md D-014.
+- Audit A1 disclosures added to report.pdf (section 3 and expectation sentences). task1.py and task2.py unchanged: Sharpe 2.356 / 2.117 re-confirmed.

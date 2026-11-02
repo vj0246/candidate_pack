@@ -127,6 +127,20 @@ One entry per decision: what, alternatives, evidence. Newest last.
 - **Rule v3:** primary criterion AND no pipeline robustness measure worse by more than 0.1.
 - **Disclosure:** both changes were tested after the holdout unlock; neither holdout is clean evidence for them.
 
+## D-014 Loop 10: R1 passed but not adopted; final audit disclosed in the report (2026-11-02)
+- **Loop 10:** a research agent tested 7 pre-registered ideas (research/RESULTS.md). R2 to R7 failed rule v3
+  (failed_ideas.md). R1 (Task 1 exit at the 09:15 open) passed: Sharpe 2.702 vs 2.356, DD -4.32% vs -4.14%, every
+  rule v1 and robustness measure better; the audit cleared it of look-ahead (gain bootstrap 90% CI [+0.02, +0.73],
+  no gain in 2021).
+- **Decision (user):** keep task1.py. R1 fills at the spot index's 09:15 opening-auction print, which D-007
+  deliberately avoided for realism; the expected hidden gain (0 to +0.3) does not justify reversing that.
+- **Audit A1 (research/RESULTS.md, research/audit/):** no look-ahead or rule breach in either file. Task 2 selection
+  skill is weak (alpha t 0.79 vs equal-weight + regime; fair-null period skill seed-sensitive; 86% of log return from
+  Apr 2023 on). Deflated Sharpe and realistic hidden ranges (Task 1 about 0.6 to 1.3, Task 2 about 0.3 to 1.1) added
+  to report.pdf section 3 and the expectation sentences, at the user's request.
+- **Environment note:** report rebuilt in a cloud session with matplotlib 3.11.2 and reportlab 5.0.1 (3.9.0 does not
+  build there); figures may differ cosmetically from the earlier local build.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

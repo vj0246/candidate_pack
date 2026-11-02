@@ -398,3 +398,12 @@ All figures after costs unless labelled gross.
   cannot be measured.
 - Partial de-risking was not re-run: it is the soft regime already rejected (failed_ideas T2 #4).
 - Conclusion: the cost-aware levers are exhausted for this sample. Submitted files unchanged.
+
+## Loop 10 (2026-11-02): research agent + audit agent (details in research/RESULTS.md)
+- Seven pre-registered ideas, judged by rule v3. R1 (T1 exit at the 09:15 open) PASSED: 2.702 / -4.32%; not adopted
+  by user decision (auction-print realism, D-014). Failed: R2 close-based stop 2.139, R3 buy after down close 2.098,
+  R4 5-day score smoothing 1.970, R5 liquidity floor 2.371 (gain from survivorship-exposed small caps), R6 T1
+  intraday short sleeve 0.437, R7 frog-in-the-pan filter 2.030. R6 and R7 came from a reviewed external note
+  (research/review_external_research.md).
+- Audit A1: no look-ahead; T2 skill weak (alpha t 0.79), deflated Sharpe T1 1.08 to 1.40, T2 0.29 to 0.74 (null
+  dispersion). Disclosed in report.pdf. Submitted files unchanged.

@@ -16,7 +16,7 @@ python -m research.final_eval          # HOLDOUT_UNLOCK inside; writes research/
 python -m research.make_report --name "<name>"   # report.pdf (3 pages) from final_metrics.json
 python research/make_zip.py "<name>"   # <name>.zip: task1.py task2.py report.pdf failed_ideas.md requirements.txt
 ```
-Status (2026-10-29): Task 1 = trend-gated overnight hold on up days only (D-013, official Sharpe 2.356); Task 2 = raw + residual blend, daily (D-012, official 2.117). Before reporting run `python -m research.rulebook t1|t2 <file>` (all must PASS) and `python -m research.pipeline`. Adopt changes only under rule v3 (LOOPS.md).
+Status (2026-11-02): loop 10 done, R1 not adopted (D-014), audit disclosed in report.pdf. Task 1 = trend-gated overnight hold on up days only (D-013, official Sharpe 2.356); Task 2 = raw + residual blend, daily (D-012, official 2.117). Before reporting run `python -m research.rulebook t1|t2 <file>` (all must PASS) and `python -m research.pipeline`. Adopt changes only under rule v3 (LOOPS.md).
 
 ## Directory map
 - `harness_public.py`: backtest accounting for both tasks. DO NOT MODIFY.

@@ -18,6 +18,10 @@ from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Tabl
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'research', 'out')
 M = json.load(open(os.path.join(OUT, 'final_metrics.json')))
+AUD = os.path.join(ROOT, 'research', 'audit')   # final audit outputs (research/audit/a1_*.py)
+A1 = json.load(open(os.path.join(AUD, 'a1_t1.json')))
+A2 = json.load(open(os.path.join(AUD, 'a1_t2_task2.json')))
+R1 = json.load(open(os.path.join(AUD, 'a1_t1_R1_exit915open.json')))
 T1, T2 = M['task1'], M['task2']
 INK, MUTED, GRID = '#0b0b0b', '#52514e', '#e4e3df'
 S1, S2 = '#2a78d6', '#eb6834'
@@ -179,7 +183,8 @@ def main(name):
     story.append(P(bold('Honest expectation and what would break it.') + ' The profit is the overnight gap (%s of capital over '
                    'the sample, against %s intraday while held); because we hold from the 14:45 open to the 09:30 open, the '
                    'opening-auction print cancels out. Without 2020 the Sharpe is %.2f. About 100 backtests were run in '
-                   'research for this task, so expect clearly less on new data (our judgement: roughly 1 to 1.5). It breaks if '
+                   'research for this task, so expect clearly less on new data (final audit: roughly 0.6 to 1.3, central '
+                   'about 1.0). It breaks if '
                    '(1) the overnight premium fades or does not carry over from the spot index to futures; (2) costs rise '
                    '(2x costs: %.2f); (3) markets grind up calmly (2017: Sharpe %.2f); (4) a crash starts from an up day in an '
                    'uptrend (one night can cost a full gap).' % (
@@ -286,8 +291,13 @@ def main(name):
         rows.append([nm, '%.2f' % r['full']['actual'], '%.2f' % r['full']['null_median'], '%+.2f' % r['full']['increment']] +
                     ['%+.2f' % x for x in inc] + ['%+.2f' % min(inc)])
     story.append(table(rows, [5.2 * cm, 1.2 * cm, 1.4 * cm, 1.2 * cm, 2.1 * cm, 2.1 * cm, 2.2 * cm, 1.2 * cm]))
-    story.append(P('Selection skill is real but modest: +0.25 to +0.56 Sharpe, beating 83% to 96% of random books on the full '
-                   'window. ' + bold('Task 1:') + ' walk-forward Sharpe %.2f and neighbourhood mean %.2f are robustness '
+    story.append(P('Selection skill is modest and not robust: +0.25 to +0.56 Sharpe in this table, but a final audit re-ran the '
+                   'submitted version against %d fresh random books and got %+.2f (beating %.0f%% of them), by period %+.2f / '
+                   '%+.2f / %+.2f. The period figures move by 0.1 to 0.2 with the random seed, so margins of a few hundredths '
+                   'between versions in this table are noise. ' % (
+                       16, A2['fair_null']['full']['increment'], 100 * A2['fair_null']['full']['frac_null_below'],
+                       A2['fair_null']['2022']['increment'], A2['fair_null']['2023Q1-Q3']['increment'],
+                       A2['fair_null']['2023Q4-2024']['increment']) + bold('Task 1:') + ' walk-forward Sharpe %.2f and neighbourhood mean %.2f are robustness '
                    'checks only (the centre was chosen on 2017-2020). ' % (S1c['wf_oos'], S1c['neigh_mean']) +
                    bold('Sizing (Kelly):') + ' the growth-optimal leverage mean/variance is about %.0fx (Task 1) and %.0fx (Task 2) '
                    'in-sample and stays far above 1 even at half the Sharpe, so the 1x cap binds: Kelly says hold full size '
@@ -299,6 +309,25 @@ def main(name):
                    'between versions are not evidence on their own. Reviewer audits (look-ahead at thousands of truncation '
                    'points, future-noise perturbation, synthetic odd sessions) found no leak in either strategy.' % (
                        BT['t1']['lo90'], BT['t1']['hi90'], BT['t2']['lo90'], BT['t2']['hi90'])))
+    d1 = lambda n: A1['dsr']['N=%d, V=null sampling' % n]
+    d2 = lambda n: A2['dsr']['N=%d, V=null sampling' % n]
+    g2 = lambda n: A2['dsr']['N=%d, V=grid dispersion' % n]
+    eb2 = A2['ew_regime_bench']
+    story.append(P(bold('Final audit (disclosed).') + ' Deflated Sharpe (Bailey and Lopez de Prado), assuming 30 to 200 '
+                   'trials with trial dispersion taken from the random-pick benchmark: Task 1 %.2f to %.2f (probability of '
+                   'beating the best of that many skill-free trials at least %.2f); Task 2 %.2f to %.2f (%.2f to %.2f), or %.2f to %.2f if the dispersion '
+                   'is taken from the parameter grid instead. Against the equal-weight liquid universe with the same regime '
+                   'switch, Task 2\'s alpha has t = %.2f. Task 2 is concentrated in time and names: %.0f%% of its log return '
+                   'came from April 2023 on (Sharpe %.2f before), and its top 5 names made %.0f%% of summed trade return. '
+                   'Task 1 earned %.0f%% of its profit in 2020 (Sharpe %.2f over 2017-2019). Rules v2 and v3 were written '
+                   'after seeing candidate results, and a final loop tested 7 further pre-registered ideas (logged in '
+                   'research/RESULTS.md). One passed: exiting Task 1 at the 09:15 open scored %.2f, but it fills at the '
+                   'opening-auction print, so we kept the 09:30 exit for realism.' % (
+                       d1(200)['deflated_sr_ann'], d1(30)['deflated_sr_ann'], d1(200)['dsr'],
+                       d2(200)['deflated_sr_ann'], d2(30)['deflated_sr_ann'], d2(200)['dsr'], d2(30)['dsr'],
+                       g2(200)['deflated_sr_ann'], g2(30)['deflated_sr_ann'], eb2['alpha_t'],
+                       100 * A2['logret_share_2023-04_on'], A2['sharpe_before_2023-04'], 100 * A2['top5_symbol_share'],
+                       100 * A1['share_2020'], A1['sharpe_2017_2019'], R1['official']['sharpe']), small))
 
     # ---------------------------------------------------------------- params, survivorship
     story.append(P('4. Parameters, survivorship and reproducibility', h2))
@@ -337,7 +366,8 @@ def main(name):
                    'constituent lists), rerun the unchanged code, and compare; failing that, inject synthetic "dead" names at '
                    'the historical delisting rate with paths sampled from real collapses and look at the spread of outcomes. '
                    'The hidden test universe is also defined as of October 2026, the end of that window, so the bias will '
-                   'flatter the hidden run even more. We treat a Sharpe near 1.5 as the realistic expectation.') % (
+                   'flatter the hidden run even more. With the final audit (section 3), we expect roughly 0.3 to 1.1 '
+                   '(central about 0.7) on the hidden data, and a drawdown near -25%% is plausible.') % (
                        sv['names'], sv['sharpe'], pct(sv['cagr']), pct(sv['max_dd']), f2['sharpe'], pct(f2['cagr']), pct(f2['max_dd']))))
     story.append(P(bold('Reproducibility.') + ' <i>python harness_public.py task1 task1.py</i> (look-ahead check OK; we also '
                    're-ran positions() on 50 truncations, including the first and last bars of days, with identical results) '

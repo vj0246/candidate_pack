@@ -411,3 +411,6 @@ All figures after costs unless labelled gross.
 ## Loop 11 (2026-11-02): ablation for CAGR (research/ablation.py; table in research/RESULTS.md)
 - 16 one-component variants. No change adopted (D-015): Task 1 CAGR is capped by the edge per night; Task 2 is
   already fully invested when risk-on; the only clean lever (drop volatility sizing, +1.9 CAGR points) is noise-level.
+
+## Loop 12 (2026-11-03): learning methods (details in research/RESULTS.md)
+- E1 walk-forward OLS for Task 1 (1.571) and E2 IC-weighted signal blend for Task 2 (1.956) both fail; no change (D-017).

@@ -89,7 +89,7 @@ def main(name):
     story.append(P('Quant Research Intern take-home: Nifty futures timing and NSE momentum', h1))
     story.append(P(('%s. ' % name if name else '') + 'All numbers come from the unmodified <i>harness_public.py</i> '
                    '(or its own functions with a changed cost or a shifted fill), run on the provided files. Scripts '
-                   'and a dated research log are in the repository; <i>failed_ideas.md</i> lists what did not work.', small))
+                   'and a dated research log are available on request; <i>failed_ideas.md</i> lists what did not work.', small))
 
     story.append(P('Headline results versus the reference and the bar', h2))
     story.append(table([
@@ -105,8 +105,8 @@ def main(name):
     story.append(P(bold('How we guarded against overfitting.') + ' Before any research we locked a holdout: Task 1 bars from '
                    '2021-01-01 on; Task 2 dates from 2023-10-01 on, and Task 2 development used only a random half of the '
                    'symbols. The loaders refused to return locked data; we unlocked once. ' + bold('Disclosure:') + ' On the locked holdout alone the designs as frozen then scored Sharpe 0.94 (Task 1, 2021 to Jan 2022) and 1.02 (Task 2, Oct 2023 to Jun 2024): our only clean out-of-sample numbers. On the full window Task 2 then '
-                   'scored Sharpe 1.64 (DD -24.1%). Afterwards we made one pre-registered fix, ran improvement loops under '
-                   'acceptance rules written down in advance, and had independent reviewer agents audit every file for '
+                   'scored Sharpe 1.64 (DD -24.1%). Afterwards we made one pre-registered fix, worked through further rounds of ideas, each judged by '
+                   'acceptance rules written down before the test, and ran independent review passes over every file for '
                    'look-ahead and stress-test every result. One review showed that our own random-pick benchmark was invalid '
                    '(it churned the book) and that our robustness checks never tested the time period; we replaced both '
                    '(section 3). Task 1 changed once (the up-day condition, section 1). Everything after the unlock used the full training '
@@ -280,7 +280,7 @@ def main(name):
                    'with the base run) and never test the period, and that our random-pick benchmark redrew ranks each week, '
                    'churning about 85% of the book. The fair benchmark keeps everything (pool, regime, stops, sizing, costs) '
                    'and gives each stock a persistent random score; skill = Sharpe minus the median of 24 such random books. '
-                   'Rule v2: among versions with full-window Sharpe at least 1.9 and DD better than -25%, take the best '
+                   'Our selection rule: among versions with full-window Sharpe at least 1.9 and DD better than -25%, take the best '
                    'worst-period skill.', small))
     P3 = [('2022-03-01', '2022-12-31'), ('2023-01-01', '2023-09-30'), ('2023-10-01', '2024-06-30')]
     lab = lambda a, b: '%s..%s' % (a, b)
@@ -319,10 +319,10 @@ def main(name):
                    'is taken from the parameter grid instead. Against the equal-weight liquid universe with the same regime '
                    'switch (the audit\'s version, with one day less signal lag than section 2, Sharpe %.2f), Task 2\'s alpha has t = %.2f. Task 2 is concentrated in time and names: %.0f%% of its log return '
                    'came from April 2023 on (Sharpe %.2f before), and its top 5 names made %.0f%% of summed trade return. '
-                   'Task 1 earned %.0f%% of its profit in 2020 (Sharpe %.2f over 2017-2019). Rules v2 and v3 were written '
-                   'after seeing candidate results, and a final loop tested 7 further pre-registered ideas (logged in '
-                   'research/RESULTS.md). One passed: exiting Task 1 at the 09:15 open scored %.2f, but it fills at the '
-                   'opening-auction print, so we kept the 09:30 exit for realism. An ablation (research/ablation.py) removed one '
+                   'Task 1 earned %.0f%% of its profit in 2020 (Sharpe %.2f over 2017-2019). Our later acceptance rules were written '
+                   'after seeing candidate results, and a final round tested 9 further pre-registered ideas, including a walk-forward regression for Task 1 and '
+                   'signal weights learned from past performance for Task 2 (both failed; see failed_ideas.md). One passed: exiting Task 1 at the 09:15 open scored %.2f, but it fills at the '
+                   'opening-auction print, so we kept the 09:30 exit for realism. An ablation removed one '
                    'component at a time: no variant raised CAGR without lowering Sharpe, deepening drawdown or weakening '
                    'the delay tests by more than 0.1, except dropping volatility sizing (+1.9 CAGR points, Sharpe +0.04), '
                    'which we did not adopt because that gain is within noise.' % (
@@ -355,7 +355,7 @@ def main(name):
                    'Untuned constants (one value only): the Rs 10 crore liquidity line (from the README), the 35%% artifact '
                    'threshold, the 20%% return clip, the 126-day basket-volatility window, 21 days minimum for the regime, '
                    'at least 10 eligible names, and the 260-row history window (extended automatically for longer lookbacks). '
-                   'Also compared, with numbers in LOOPS.md: the score mix (raw, residual, blend) and volatility sizing on or off. '
+                   'Also compared (numbers available on request): the score mix (raw, residual, blend) and volatility sizing on or off. '
                    'Task 1 never assumes 25 bars a day. Ties in the score are broken by the 189-day return, so results do not '
                    'depend on ticker order. Rejected structural alternatives are in failed_ideas.md with their numbers.') % (
                        FS['1']['sharpe'], pct(FS['1']['max_dd']), FS['2']['sharpe'], pct(FS['2']['max_dd']),

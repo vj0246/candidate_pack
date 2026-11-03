@@ -163,6 +163,17 @@ One entry per decision: what, alternatives, evidence. Newest last.
   equity for a synthetic -50% day on one holding); unsourced capacity claim relabelled as judgement.
 - **failed_ideas.md T2 #11** cross-referenced to the submitted blend (#13, D-012).
 
+## D-017 Loop 12: learning methods tried, none adopted; submission text rewritten in plain language (2026-11-03)
+- **E1 (Task 1):** walk-forward OLS of the overnight return, trading only above the harness cost hurdle (6.87 bp).
+  Sharpe 1.571 vs 2.356, CAGR 20.1% vs 16.1%, DD -8.4% vs -4.1%; fails every rule v1 test. The hard rule selects
+  nights better than a fitted model with tiny R^2.
+- **E2 (Task 2):** six signal ranks weighted by their past information coefficient (completed 21-day windows only).
+  Sharpe 1.956 vs 2.117, CAGR 44.6% vs 48.1%. Equal weights win, as the literature predicts for short samples.
+- **Bar reading confirmed with the user:** Task 2 is beaten on Sharpe > 1.9 AND DD better than -25%; the reference's
+  51.6% CAGR is not part of the bar and the hidden period is judged risk-adjusted.
+- **Submission text:** failed_ideas.md rewritten in plain first-person-plural prose (all numbers unchanged, internal
+  labels removed, two new entries); report.pdf no longer refers to repository-only files or internal rule names.
+
 ## D-005 Version control (2026-10-28)
 - **Decision:** local git repo on branch `dev`; `data/`, zips, caches and `.claude/` are gitignored. Push to the
   user's private GitHub repo once it exists and `gh` is authenticated.

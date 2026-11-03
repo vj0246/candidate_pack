@@ -574,3 +574,49 @@ Findings:
 - Only clean CAGR candidate: drop volatility sizing (+1.9 CAGR points, Sharpe +0.035, DD -0.3 pts, all robustness
   measures within 0.05). It was rejected in loop 6 (T2-L6b) on worst-period fair-null skill -0.04 vs +0.03, a gap
   the audit later showed is within seed noise (about 0.15). Decision left to the user.
+
+## Loop 12 (2026-11-03): statistics / learning experiments, pre-registered before any run
+User request: try regime / ML / betting / statistical techniques that generalise; no tuning; adopt only under rule v3.
+
+### E1 [T1] Walk-forward OLS of the overnight trade return, trade iff prediction > harness hurdle — trial 8
+- File: research/variants/t1_E1_wfols.py. Same timing as task1.py. Each night, OLS (intercept + 4 features: close vs
+  20-day SMA, close vs 100-day SMA, close vs today's open, 20-day daily vol) fitted on every COMPLETED night so far
+  (expanding window, target = exit-fill open / entry-fill open - 1). Go long iff predicted return > 6.87 bp = 2 sides x
+  2.5 bp + one night of carry (harness constants: the Kelly/expected-edge betting rule under a 1x cap). Before 250
+  completed nights, the submitted rule is the prior. No new tuned parameter; 250, 20 and the hurdle are fixed a priori.
+- Hypothesis: a model that weighs the same information continuously, instead of three hard thresholds, keeps the
+  profitable nights the up-day filter drops and drops weak ones it keeps. Expected: similar Sharpe; failure mode is
+  noise in the fitted coefficients (overnight returns are noisy; R^2 will be tiny).
+- Pass: rule v3 (rule v1 + no robustness measure worse by more than 0.1) against task1.py.
+
+#### E1 results (official harness and research/r10_t1.py; all after costs)
+| | task1.py | E1 | diff |
+|---|---|---|---|
+| Sharpe | 2.356 | 1.571 | -0.78 |
+| CAGR | 16.06% | 20.08% | +4.0 pts |
+| Max DD | -4.14% | -8.36% | -4.2 pts |
+| Trades | 314 | 589 | +275 |
+| wf_oos / neigh_mean | 2.08 / 2.26 | 1.62 / 1.64 | -0.46 / -0.63 |
+| delay1 / delay2 / cost2x | 2.18 / 1.72 / 1.50 | 1.48 / 1.10 / 0.79 | -0.70 / -0.62 / -0.71 |
+| best year removed | 1.56 | 1.08 | -0.49 |
+**Verdict: FAIL** (every rule v1 test). The fitted model nearly doubles the nights traded; the extra nights clear the
+6.9 bp hurdle only on paper (in-sample noise in a tiny-R^2 regression) and lose once delay or extra cost is applied.
+The hard three-condition rule is the better selector. CAGR rises only by taking market exposure with a thin edge.
+
+### E2 [T2] Signal weights learned from their own past information coefficient — trial 9
+- File: research/variants/t2_E2_icweight.py. The six component ranks (raw and PCA-residual momentum at 63/126/189
+  days) are weighted by max(mean Spearman IC, 0), where each IC compares a day's ranks with the following 21-day
+  return and is only counted once that window has fully passed. Equal weights (= task2.py) until 60 IC observations
+  exist or if no component has a positive mean IC. IC_DAYS = 21 and MIN_IC = 60 fixed a priori.
+- Hypothesis: Fama-MacBeth style learning shifts weight to whichever signal is currently working (raw in broad
+  rallies, residual in crowded sell-offs), which a fixed 50/50 blend cannot do. Failure mode: ICs are noisy and
+  lag regime turns; the learning period inside the evaluation window is short.
+- Pass: rule v3 against task2.py (rule v2 primary + no robustness measure worse by more than 0.1).
+
+#### E2 results (official harness; after costs)
+First run was identical to task2.py because of a bug (the IC clock used the fixed-length history slice, so no window
+ever completed); fixed with a day counter before any judgement. Fixed version: Sharpe 1.956 vs 2.117, CAGR 44.57% vs
+48.09%, max DD -16.35% vs -16.31%, 289 trades vs 299. **Verdict: FAIL** (base Sharpe already 0.16 below; rule v3
+fails before the battery). Learned weights follow last month's winner signal and turn late; with about two years of
+data the IC estimates are too noisy to beat equal weights, the classic result that equal weighting is hard to beat
+out of sample (DeMiguel, Garlappi and Uppal 2009).

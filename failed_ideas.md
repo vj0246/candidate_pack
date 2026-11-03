@@ -42,6 +42,11 @@ Columns: Sharpe (excess of 6%) with no delay / 1-bar delay / 2-bar delay / 2x co
     -4.1% to -18.3%. The 104 shorts lost 16.6 bp each before costs and 21.6 bp after (hit rate 49%), positive gross
     only in 2018. After a weak open in a downtrend the rest of the session tends to rebound, and short-covering
     rallies produced the large losses.
+11. **A walk-forward regression instead of hard rules** (loop 12, E1). Each night an ordinary least-squares fit on all
+    completed nights (trend vs both averages, the day's move, recent volatility) predicted the overnight return, and
+    we went long only when the prediction beat the 6.9 bp cost of the trade. Sharpe 1.57 vs 2.36, CAGR 20.1% vs 16.1%,
+    drawdown -8.4% vs -4.1%, 589 trades vs 314; 2x cost 0.79 and 2-bar delay 1.10. The model nearly doubled the nights
+    traded, and the extra ones cleared the cost hurdle only on paper. The simple rule picks nights better.
 
 ## Task 2
 
@@ -129,3 +134,8 @@ Columns: Sharpe on half A / half B, max drawdown A / B. Same harness, Mar 2022 t
     than down days over the last 63 days). Sharpe 2.03 vs 2.12, the worst neighbouring setting fell from 1.87 to
     1.69, and the skill over the fair random benchmark was lower in every period (-0.02 in Jan-Sep 2023). Trades and
     short holds were unchanged. In this sample the jump-driven winners it skips kept winning.
+24. **Learning the signal weights from their own track record** (loop 12, E2). Instead of an equal blend, each of the
+    six ranks (raw and residual momentum at three horizons) was weighted by its past information coefficient, measured
+    only on 21-day windows that had fully finished. Sharpe 1.96 vs 2.12, CAGR 44.6% vs 48.1%, same drawdown. With about
+    two years of data the weights chase whichever signal worked last month and turn late; equal weights are hard to
+    beat out of sample.

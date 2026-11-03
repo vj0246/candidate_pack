@@ -4,6 +4,13 @@ Written 2026-10-31 so work can continue from a cloud session or phone with the l
 `CLAUDE.md`, `RULEBOOK.md`, and the tail of `LOOPS.md`. The local Claude Code transcript and memory do not travel;
 this file replaces them.
 
+## Final state (2026-11-03): SUBMITTED
+The zip (task1.py, task2.py, report.pdf, failed_ideas.md, requirements.txt) was submitted on 2026-11-03 from branch
+`dev`. Nothing in the submitted files should change now. Next step is the 45-minute live walkthrough: study
+`QUESTIONS.md` (interview guide), then `research/audit/A2_explainability.md` (line-by-line explanations and live-edit
+results). Final numbers: Task 1 Sharpe 2.356, CAGR 16.06%, DD -4.14%; Task 2 Sharpe 2.117, CAGR 48.09%, DD -16.31%.
+Loops 10 to 12 (cloud session) changed no strategy; see DECISIONS.md D-014 to D-017.
+
 ## Who and how to work
 - User: VJ, AI/ML engineer in Mumbai, applying for the H TO H Partners LLP Quant Research Intern role. Treat as a
   senior peer.

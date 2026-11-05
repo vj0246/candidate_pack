@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 
-R_CASH = 0.06          # idle capital earns 6%/yr (liquid fund), credited daily as R_CASH/252
+R_CASH = 0.06         # idle capital earns 6%/yr (liquid fund), credited daily as R_CASH/252
 DIV_YIELD = 0.013      # Nifty dividend yield; futures carry per night = (R_CASH - DIV_YIELD)/252 of notional
 T1_COST = 0.00025      # Task 1: 0.025% of notional per side
 T1_WARMUP = 200        # Task 1: no position during the first 200 bars
@@ -95,7 +95,6 @@ def print_stats(title, s):
     print('year-wise return:')
     for yr, v in s['yearly'].items(): print('   %s  %7.2f%%' % (yr, 100 * v))
 
-
 # ----------------------------------------------------------------------------------------------- task 1
 def task1_positions(m, bars, params):
     """Call the candidate's positions(bars, params) and validate the output."""
@@ -154,7 +153,7 @@ def task1_stats(res, start=None, end=None):
 
 
 def lookahead_check(m, bars, params, full, n=4, seed=7):
-    """Re-run positions() on truncated data at a few cut points; the last value must equal the full-data value."""
+    """Re-run positions() on truncated data at a few cut points; the last value mus1t equal the full-data value."""
     rng = np.random.default_rng(seed); bad = []
     for k in sorted(rng.integers(T1_WARMUP + 50, len(bars) - 1, n)):
         p = task1_positions(m, bars.iloc[:k + 1], params)
